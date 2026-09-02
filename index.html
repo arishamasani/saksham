@@ -1,1204 +1,1348 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Saksham - Digital Employment Ecosystem for Specially-Abled Talent</title>
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              500: '#16a34a',
-              600: '#15803d',
-              700: '#15803d',
-              800: '#166534',
-              900: '#14532d',
-            },
-            accessible: {
-              blue: '#0284c7',
-              purple: '#7e22ce',
-              yellow: '#f59e0b',
-              dark: '#0f172a'
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            dyslexic: ['OpenDyslexic', 'Comic Sans MS', 'sans-serif']
-          }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAKSHAM | Empowering Abilities. Connecting Opportunities.</title>
+    <!-- SheetJS for Excel Support -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        /* ==============================
+           CSS VARIABLES & RESET
+           ============================== */
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary: #0f172a;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #334155;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --excel: #16a34a;
+            --excel-hover: #15803d;
+            --gsheets: #0f9d58;
+            --gsheets-hover: #0b8043;
+            --radius: 8px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --transition: all 0.3s ease;
         }
-      }
-    }
-  </script>
-  
-  <!-- FontAwesome Icons CDN -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
-  <style>
-    /* Custom High Contrast Styles */
-    body.high-contrast {
-      background-color: #000000 !important;
-      color: #ffff00 !important;
-    }
-    body.high-contrast section,
-    body.high-contrast div,
-    body.high-contrast header,
-    body.high-contrast nav,
-    body.high-contrast footer,
-    body.high-contrast card,
-    body.high-contrast article {
-      background-color: #000000 !important;
-      color: #ffff00 !important;
-      border-color: #ffff00 !important;
-    }
-    body.high-contrast button,
-    body.high-contrast a {
-      color: #00ffff !important;
-      border-color: #00ffff !important;
-    }
-    body.high-contrast input,
-    body.high-contrast select,
-    body.high-contrast textarea {
-      background-color: #111111 !important;
-      color: #ffffff !important;
-      border-color: #ffffff !important;
-    }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
 
-    /* Dyslexia Friendly Styling */
-    body.dyslexia-mode {
-      letter-spacing: 0.12em !important;
-      word-spacing: 0.25em !important;
-      line-height: 1.8 !important;
-    }
+        body {
+            background-color: var(--background);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
 
-    /* Highlight element on TTS focus */
-    .tts-reading {
-      outline: 4px solid #f59e0b !important;
-      background-color: rgba(245, 158, 11, 0.15) !important;
-      transition: all 0.2s ease-in-out;
-    }
+        /* ==============================
+           TYPOGRAPHY & UTILITIES
+           ============================== */
+        h1, h2, h3, h4 { color: var(--secondary); margin-bottom: 1rem; }
+        a { color: var(--primary); text-decoration: none; transition: var(--transition); }
+        a:hover { color: var(--primary-hover); }
+        .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+        .text-center { text-align: center; }
+        .mt-2 { margin-top: 2rem; }
+        .mb-2 { margin-bottom: 2rem; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-1 { gap: 0.5rem; }
+        .gap-2 { gap: 1rem; }
+        .flex-wrap { flex-wrap: wrap; }
 
-    /* Target focus indicator for strict accessibility */
-    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-      outline: 4px solid #0284c7 !important;
-      outline-offset: 2px !important;
-    }
-  </style>
+        /* Grid Utilities */
+        .grid { display: grid; gap: 2rem; }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            text-align: center;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-excel { background-color: var(--excel); color: white; }
+        .btn-excel:hover { background-color: var(--excel-hover); }
+        .btn-gsheets { background-color: var(--gsheets); color: white; }
+        .btn-gsheets:hover { background-color: var(--gsheets-hover); }
+        .btn-outline { background-color: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background-color: var(--primary); color: white; }
+        .btn-outline-excel { background-color: transparent; border: 2px solid var(--excel); color: var(--excel); }
+        .btn-outline-excel:hover { background-color: var(--excel); color: white; }
+        .btn-outline-gsheets { background-color: transparent; border: 2px solid var(--gsheets); color: var(--gsheets); }
+        .btn-outline-gsheets:hover { background-color: var(--gsheets); color: white; }
+        .btn-danger { background-color: var(--error); color: white; }
+        .btn-danger:hover { background-color: #dc2626; }
+        .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.875rem; }
+
+        /* Badges */
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+        .badge-blue { background: #dbeafe; color: #1e40af; }
+        .badge-green { background: #d1fae5; color: #065f46; }
+        .badge-yellow { background: #fef3c7; color: #92400e; }
+        .badge-red { background: #fee2e2; color: #991b1b; }
+        .badge-gray { background: #f1f5f9; color: #475569; }
+
+        /* ==============================
+           LAYOUT COMPONENTS
+           ============================== */
+        header {
+            background-color: var(--surface);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--primary); letter-spacing: 1px; }
+        .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+        .nav-links a { color: var(--text-main); font-weight: 500; }
+        .nav-links a:hover { color: var(--primary); }
+        .mobile-menu-btn { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--secondary); }
+        
+        /* Main Content & Views */
+        main { flex-grow: 1; padding: 2rem 0; }
+        .view { display: none; animation: fadeIn 0.4s ease; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        /* Integration Toolbars */
+        .excel-bar {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .gsheets-bar {
+            background: #e6f4ea;
+            border: 1px solid #a8dab5;
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Modal Popup */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.6); z-index: 1000;
+            display: none; align-items: center; justify-content: center; padding: 1rem;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-body {
+            background: white; border-radius: var(--radius); max-width: 650px; width: 100%;
+            max-height: 90vh; overflow-y: auto; padding: 2rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+        }
+        pre { background: #1e293b; color: #f8fafc; padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; }
+
+        /* Tables */
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: var(--surface); }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: #f1f5f9; font-weight: 600; color: var(--secondary); }
+        tr:hover { background: #f8fafc; }
+
+        /* Forms */
+        .form-group { margin-bottom: 1.25rem; }
+        .form-label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--secondary); }
+        .form-control {
+            width: 100%; padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem; transition: var(--transition);
+        }
+        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        .auth-card { max-width: 450px; margin: 4rem auto; }
+
+        /* Hero */
+        .hero { padding: 4rem 0; display: flex; align-items: center; gap: 3rem; }
+        .hero-text { flex: 1; }
+        .hero-text h1 { font-size: 3rem; line-height: 1.2; color: var(--secondary); margin-bottom: 1.5rem; }
+        .hero-text p { font-size: 1.2rem; color: var(--text-light); margin-bottom: 2rem; }
+        .hero-visual { flex: 1; display: flex; justify-content: center; }
+        .hero-shape {
+            width: 300px; height: 300px; background: linear-gradient(135deg, var(--primary), #60a5fa);
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 20px 25px -5px rgba(37,99,235,0.3);
+        }
+        
+        /* Stats */
+        .stats-section { background: var(--secondary); color: white; padding: 3rem 0; margin: 3rem 0; border-radius: var(--radius); }
+        .stat-card { text-align: center; }
+        .stat-card h3 { color: white; font-size: 2.5rem; margin-bottom: 0.5rem; }
+        
+        /* Job Cards */
+        .job-card { border-left: 4px solid var(--primary); transition: transform 0.2s; display: flex; flex-direction: column; }
+        .job-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .job-meta { display: flex; gap: 1rem; font-size: 0.9rem; color: var(--text-light); margin-bottom: 1rem; flex-wrap: wrap; }
+        .job-footer { margin-top: auto; padding-top: 1rem; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); }
+        
+        /* Dashboards */
+        .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;}
+        .dashboard-tabs { display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; overflow-x: auto;}
+        .tab-btn { background: none; border: none; padding: 0.5rem 1rem; font-weight: 600; color: var(--text-light); cursor: pointer; border-radius: var(--radius); }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .dash-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .dash-stat-card { background: var(--surface); padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); }
+        .dash-stat-card h4 { color: var(--text-light); margin-bottom: 0.5rem; font-size: 1rem; }
+        .dash-stat-card p { font-size: 2rem; font-weight: 700; color: var(--secondary); margin: 0; }
+
+        /* Toast Notifications */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast {
+            min-width: 270px; padding: 1rem; border-radius: var(--radius); background: white;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border-left: 5px solid var(--primary);
+            animation: slideIn 0.3s ease forwards;
+        }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--error); }
+        .toast.info { border-left-color: var(--primary); }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* Footer */
+        footer { background: var(--secondary); color: white; padding: 3rem 0 1rem; margin-top: auto; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-bottom: 2rem; }
+        .footer-grid h4 { color: white; }
+        .footer-links a { display: block; color: #cbd5e1; margin-bottom: 0.5rem; }
+        .footer-links a:hover { color: white; }
+        .disclaimer { border-top: 1px solid #334155; padding-top: 1rem; text-align: center; color: #94a3b8; font-size: 0.875rem; }
+
+        /* Empty State */
+        .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-light); background: #f1f5f9; border-radius: var(--radius); }
+
+        @media (max-width: 768px) {
+            .hero { flex-direction: column; text-align: center; padding: 2rem 0; }
+            .hero-text h1 { font-size: 2.2rem; }
+            .nav-links { display: none; position: absolute; top: 70px; left: 0; right: 0; background: var(--surface); flex-direction: column; padding: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+            .nav-links.show { display: flex; }
+            .mobile-menu-btn { display: block; }
+        }
+    </style>
 </head>
-<body id="app-body" class="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col transition-all duration-200">
+<body>
 
-  <!-- ACCESSIBILITY CONTROL TOP BAR / DRAWER -->
-  <div class="bg-slate-900 text-white px-4 py-2 border-b border-slate-700 sticky top-0 z-50 text-sm">
-    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
-      <div class="flex items-center space-x-2 font-medium">
-        <i class="fa-solid fa-universal-access text-accessible-yellow text-lg" aria-hidden="true"></i>
-        <span>Accessibility Suite:</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <!-- Font Size Controls -->
-        <div class="flex items-center space-x-1 bg-slate-800 rounded px-2 py-1">
-          <span class="text-xs text-slate-400 mr-1">Text:</span>
-          <button onclick="changeFontSize(-1)" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 rounded text-xs font-bold" title="Decrease font size" aria-label="Decrease font size">A-</button>
-          <button onclick="resetFontSize()" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 rounded text-xs" title="Reset font size" aria-label="Reset font size">Reset</button>
-          <button onclick="changeFontSize(1)" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 rounded text-xs font-bold" title="Increase font size" aria-label="Increase font size">A+</button>
-        </div>
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
 
-        <!-- High Contrast Mode Toggle -->
-        <button onclick="toggleHighContrast()" class="flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-xs" aria-label="Toggle High Contrast Mode">
-          <i class="fa-solid fa-circle-half-stroke text-accessible-yellow" aria-hidden="true"></i>
-          <span>Contrast Toggle</span>
-        </button>
+    <!-- Hidden Inputs -->
+    <input type="file" id="excel-job-file-input" accept=".xlsx, .xls, .csv" style="display: none;" onchange="handleExcelJobImport(event)">
+    <input type="file" id="excel-user-file-input" accept=".xlsx, .xls, .csv" style="display: none;" onchange="handleExcelUserImport(event)">
 
-        <!-- Dyslexia Font Toggle -->
-        <button onclick="toggleDyslexicFont()" class="flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-xs" aria-label="Toggle Dyslexia Friendly Spacing">
-          <i class="fa-solid fa-font" aria-hidden="true"></i>
-          <span>Dyslexia Mode</span>
-        </button>
-
-        <!-- Screen Reader / TTS Toggle -->
-        <button id="tts-btn" onclick="toggleTTS()" class="flex items-center gap-1.5 px-2.5 py-1 bg-accessible-blue hover:bg-blue-600 rounded text-xs font-semibold text-white" aria-label="Enable Screen Reader Helper">
-          <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
-          <span id="tts-status">Screen Reader: Off</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MAIN NAVIGATION HEADER -->
-  <header class="bg-white border-b border-slate-200 shadow-sm sticky top-10 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-20">
-        <!-- Brand Logo -->
-        <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('main-portal')">
-          <div class="w-12 h-12 bg-emerald-600 rounded-xl flex items-center justify-center text-white shadow-md">
-            <i class="fa-solid fa-hands-holding-child text-2xl" aria-hidden="true"></i>
-          </div>
-          <div>
-            <span class="text-2xl font-extrabold tracking-tight text-slate-900 block leading-none">SAKSHAM</span>
-            <span class="text-xs font-semibold text-emerald-700 tracking-wide uppercase">Digital Employment Ecosystem</span>
-          </div>
-        </div>
-
-        <!-- Navigation Tabs -->
-        <nav class="hidden md:flex space-x-1" aria-label="Main Navigation">
-          <button onclick="switchTab('main-portal')" id="nav-main-portal" class="nav-link px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <i class="fa-solid fa-house mr-1.5" aria-hidden="true"></i> Home
-          </button>
-          <button onclick="switchTab('jobs-portal')" id="nav-jobs-portal" class="nav-link px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 hover:text-emerald-600 hover:bg-slate-50">
-            <i class="fa-solid fa-wheelchair mr-1.5" aria-hidden="true"></i> Specially-Abled Jobs
-          </button>
-          <button onclick="switchTab('recruiter-portal')" id="nav-recruiter-portal" class="nav-link px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 hover:text-emerald-600 hover:bg-slate-50">
-            <i class="fa-solid fa-building-user mr-1.5" aria-hidden="true"></i> Recruiter Portal
-          </button>
-          <button onclick="switchTab('directory-portal')" id="nav-directory-portal" class="nav-link px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 hover:text-emerald-600 hover:bg-slate-50">
-            <i class="fa-solid fa-briefcase mr-1.5" aria-hidden="true"></i> Company Directory
-          </button>
-        </nav>
-
-        <!-- CTA Action -->
-        <div class="hidden lg:flex items-center space-x-3">
-          <button onclick="switchTab('jobs-portal')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-lg shadow-sm transition-all focus:ring-2 focus:ring-emerald-500">
-            Explore Openings
-          </button>
-        </div>
-
-        <!-- Mobile Menu Trigger -->
-        <div class="md:hidden">
-          <button onclick="toggleMobileMenu()" class="p-2 text-slate-600 hover:text-slate-900 focus:outline-none" aria-label="Toggle Menu">
-            <i class="fa-solid fa-bars text-2xl" aria-hidden="true"></i>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Mobile Navigation Drawer -->
-    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2">
-      <button onclick="switchTab('main-portal')" class="w-full text-left px-3 py-2 rounded-md font-medium text-slate-700 hover:bg-slate-100">Home</button>
-      <button onclick="switchTab('jobs-portal')" class="w-full text-left px-3 py-2 rounded-md font-medium text-slate-700 hover:bg-slate-100">Specially-Abled Jobs</button>
-      <button onclick="switchTab('recruiter-portal')" class="w-full text-left px-3 py-2 rounded-md font-medium text-slate-700 hover:bg-slate-100">Recruiter Portal</button>
-      <button onclick="switchTab('directory-portal')" class="w-full text-left px-3 py-2 rounded-md font-medium text-slate-700 hover:bg-slate-100">Company Directory</button>
-    </div>
-  </header>
-
-  <!-- APP CONTENT CONTAINER -->
-  <main class="flex-grow">
-
-    <!-- ================================================================= -->
-    <!-- 1. MAIN FRONT LANDING PAGE: BRIDGING THE GAP                      -->
-    <!-- ================================================================= -->
-    <div id="main-portal" class="tab-content block">
-      
-      <!-- HERO SECTION -->
-      <section class="relative bg-gradient-to-b from-emerald-900 via-emerald-800 to-slate-900 text-white overflow-hidden py-16 lg:py-24">
-        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
-        
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+    <!-- Google Sheets Setup Modal -->
+    <div id="gsheets-modal" class="modal-overlay">
+        <div class="modal-body">
+            <div class="flex justify-between items-center mb-2">
+                <h3>Google Sheets API / Apps Script Setup</h3>
+                <button onclick="closeGSheetsModal()" class="btn btn-sm btn-outline">&times; Close</button>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 1rem;">
+                To connect Saksham to your live Google Spreadsheet in real-time, follow these 3 simple steps:
+            </p>
+            <ol style="padding-left: 1.2rem; font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.8;">
+                <li>Create a Google Sheet and go to <strong>Extensions &gt; Apps Script</strong>.</li>
+                <li>Paste the code snippet below into Apps Script and click <strong>Deploy &gt; New deployment</strong>.</li>
+                <li>Set access to <strong>"Anyone"</strong> and paste your Web App URL into Saksham below.</li>
+            </ol>
             
-            <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs sm:text-sm font-semibold">
-                <i class="fa-solid fa-hand-holding-heart text-amber-300"></i> Inclusive Opportunity Ecosystem
-              </div>
-              
-              <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
-                Bridging the Gap Among <span class="text-emerald-400 underline decoration-amber-400 decoration-4">Specially-Abled</span> Talent & Inclusive Job Recruiters
-              </h1>
+            <h4>Google Apps Script Code Snippet:</h4>
+            <pre><code>function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  
+  if (data.action === "syncAll") {
+    sheet.clear();
+    sheet.appendRow(["ID", "Title/Name", "Type/Company", "Status", "Date"]);
+    data.payload.forEach(function(row) {
+      sheet.appendRow([row.id, row.title || row.name, row.company || row.type, row.status, row.date]);
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({"result": "success"})).setMimeType(ContentService.MimeType.JSON);
+}</code></pre>
 
-              <p class="text-slate-200 text-lg sm:text-xl max-w-2xl leading-relaxed">
-                <strong>Saksham</strong> is a revolutionary digital employment platform dedicated to eliminating accessibility barriers and promoting complete financial independence for persons with physical, sensory, and neurodivergent impairments.
-              </p>
-
-              <!-- Main Hero CTAs -->
-              <div class="flex flex-col sm:flex-row gap-4 pt-4 justify-center lg:justify-start">
-                <button onclick="switchTab('jobs-portal')" class="px-7 py-4 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-base rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 focus:ring-4 focus:ring-amber-300">
-                  <i class="fa-solid fa-magnifying-glass mr-2" aria-hidden="true"></i> Find Inclusive Jobs
-                </button>
-                <button onclick="switchTab('recruiter-portal')" class="px-7 py-4 bg-white/10 hover:bg-white/20 text-white border border-white/30 font-bold text-base rounded-xl backdrop-blur-sm transition-all focus:ring-4 focus:ring-white/40">
-                  <i class="fa-solid fa-briefcase-blank mr-2" aria-hidden="true"></i> Post Inclusive Positions
-                </button>
-              </div>
-
-              <!-- Accessibility Quick Notice -->
-              <div class="pt-6 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-slate-300">
-                <span class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-400"></i> WCAG AAA Compliant</span>
-                <span class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-400"></i> Screen Reader Optimized</span>
-                <span class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-400"></i> Assistive Tech Friendly</span>
-              </div>
+            <div class="form-group mt-2">
+                <label class="form-label">Google Apps Script Web App Endpoint URL</label>
+                <input type="text" id="gsheets-endpoint-input" class="form-control" placeholder="https://script.google.com/macros/s/.../exec">
             </div>
-
-            <!-- Hero Feature Card Illustration -->
-            <div class="lg:col-span-5">
-              <div class="bg-slate-800/80 border border-slate-700/80 backdrop-blur-md rounded-2xl p-6 sm:p-8 shadow-2xl relative">
-                <div class="absolute -top-4 -right-4 bg-amber-400 text-slate-950 px-4 py-1.5 rounded-full font-bold text-xs uppercase shadow-md">
-                  Empowering 10,000+ Careers
-                </div>
-
-                <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                  <i class="fa-solid fa-bridge text-emerald-400"></i> How Saksham Connects Us
-                </h2>
-
-                <div class="space-y-4 text-sm text-slate-300">
-                  <div class="p-3.5 bg-slate-900/60 rounded-xl border border-slate-700 flex items-start gap-3">
-                    <div class="p-2 bg-emerald-500/20 text-emerald-400 rounded-lg shrink-0">
-                      <i class="fa-solid fa-user-wheelchair text-lg"></i>
-                    </div>
-                    <div>
-                      <h3 class="font-bold text-white">For Specially-Abled Job Seekers</h3>
-                      <p class="text-xs text-slate-400 mt-0.5">Filter by screen-reader accessibility, ramp/wheelchair campus access, sign language interviews, and remote-first accommodation.</p>
-                    </div>
-                  </div>
-
-                  <div class="p-3.5 bg-slate-900/60 rounded-xl border border-slate-700 flex items-start gap-3">
-                    <div class="p-2 bg-amber-500/20 text-amber-400 rounded-lg shrink-0">
-                      <i class="fa-solid fa-building-circle-check text-lg"></i>
-                    </div>
-                    <div>
-                      <h3 class="font-bold text-white">For Progressive Recruiters</h3>
-                      <p class="text-xs text-slate-400 mt-0.5">Post openings with transparent workplace accommodation tags, access sensitized talent pools, and build inclusive teams.</p>
-                    </div>
-                  </div>
-
-                  <div class="p-3.5 bg-slate-900/60 rounded-xl border border-slate-700 flex items-start gap-3">
-                    <div class="p-2 bg-sky-500/20 text-sky-400 rounded-lg shrink-0">
-                      <i class="fa-solid fa-hands-asl-interpreting text-lg"></i>
-                    </div>
-                    <div>
-                      <h3 class="font-bold text-white">Zero-Barrier Interview Tech</h3>
-                      <p class="text-xs text-slate-400 mt-0.5">Integrated captioning, real-time live interpreter dispatch, and non-bias AI skill matching.</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="mt-6 text-center">
-                  <button onclick="switchTab('directory-portal')" class="text-emerald-400 hover:text-emerald-300 font-semibold text-xs inline-flex items-center gap-1">
-                    View Inclusive Hiring Companies <i class="fa-solid fa-arrow-right"></i>
-                  </button>
-                </div>
-              </div>
+            <div class="flex gap-1 justify-between">
+                <button onclick="saveGSheetsConfig()" class="btn btn-gsheets">Save Configuration</button>
+                <button onclick="testGoogleSheetsSync()" class="btn btn-outline-gsheets">Test Sync Now</button>
             </div>
-
-          </div>
         </div>
-      </section>
-
-      <!-- METRICS & IMPACT BANNER -->
-      <section class="bg-emerald-800 text-white py-8 border-t border-emerald-700">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div class="p-4">
-              <div class="text-3xl sm:text-4xl font-extrabold text-amber-300">4,800+</div>
-              <div class="text-xs sm:text-sm font-medium text-emerald-100 mt-1">Hired Candidates</div>
-            </div>
-            <div class="p-4">
-              <div class="text-3xl sm:text-4xl font-extrabold text-amber-300">650+</div>
-              <div class="text-xs sm:text-sm font-medium text-emerald-100 mt-1">Verified Inclusive Companies</div>
-            </div>
-            <div class="p-4">
-              <div class="text-3xl sm:text-4xl font-extrabold text-amber-300">100%</div>
-              <div class="text-xs sm:text-sm font-medium text-emerald-100 mt-1">Barrier-Free Assurance</div>
-            </div>
-            <div class="p-4">
-              <div class="text-3xl sm:text-4xl font-extrabold text-amber-300">₹4.2L - ₹24L</div>
-              <div class="text-xs sm:text-sm font-medium text-emerald-100 mt-1">Equal Salary Ranges</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- THE CORE PROBLEM & SAKSHAM SOLUTION -->
-      <section class="py-16 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center max-w-3xl mx-auto mb-12">
-            <h2 class="text-xs uppercase font-extrabold tracking-widest text-emerald-600 mb-2">Eliminating Barriers</h2>
-            <p class="text-3xl font-extrabold text-slate-900 sm:text-4xl">Why Saksham Makes The Difference</p>
-            <p class="mt-4 text-slate-600">Conventional hiring platforms often ignore accessibility specs. Saksham re-engineers job discovery so talent meets opportunity without friction.</p>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <!-- Feature 1 -->
-            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-500 transition-all hover:shadow-lg">
-              <div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-xl flex items-center justify-center text-xl font-bold mb-5">
-                <i class="fa-solid fa-ear-listen"></i>
-              </div>
-              <h3 class="text-xl font-bold text-slate-900 mb-2">Assistive Tech Compatibility</h3>
-              <p class="text-slate-600 text-sm leading-relaxed">
-                Our entire portal is mapped to screen readers (NVDA, JAWS), features voice navigation support, high contrast engines, and low-cognitive load interfaces.
-              </p>
-            </div>
-
-            <!-- Feature 2 -->
-            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-500 transition-all hover:shadow-lg">
-              <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-xl flex items-center justify-center text-xl font-bold mb-5">
-                <i class="fa-solid fa-hand-holding-dollar"></i>
-              </div>
-              <h3 class="text-xl font-bold text-slate-900 mb-2">Financial Independence</h3>
-              <p class="text-slate-600 text-sm leading-relaxed">
-                Focusing on skills over impairment. We connect candidate portfolios with high-growth remote, hybrid, and onsite careers across tech, operations, and creative fields.
-              </p>
-            </div>
-
-            <!-- Feature 3 -->
-            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-500 transition-all hover:shadow-lg">
-              <div class="w-12 h-12 bg-sky-100 text-sky-700 rounded-xl flex items-center justify-center text-xl font-bold mb-5">
-                <i class="fa-solid fa-shield-halved"></i>
-              </div>
-              <h3 class="text-xl font-bold text-slate-900 mb-2">Recruiter Sensitization</h3>
-              <p class="text-slate-600 text-sm leading-relaxed">
-                Recruiters receive guidance on providing accommodation tools, structured non-discriminatory interviewing templates, and workstation setup checklists.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ACCOMMODATION FILTERS PREVIEW -->
-      <section class="py-16 bg-slate-100 border-y border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4">
-            <div>
-              <h2 class="text-2xl font-bold text-slate-900">Tailored Job Accommodation Categories</h2>
-              <p class="text-slate-600 text-sm mt-1">Browse opportunities categorized specifically by disability accommodation provisions.</p>
-            </div>
-            <button onclick="switchTab('jobs-portal')" class="text-emerald-700 hover:text-emerald-800 font-bold text-sm inline-flex items-center gap-1">
-              Browse All Categorized Jobs <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            <div onclick="switchTab('jobs-portal')" class="bg-white p-5 rounded-xl border border-slate-200 hover:border-emerald-600 cursor-pointer shadow-sm hover:shadow transition-all text-center">
-              <div class="w-10 h-10 mx-auto bg-purple-100 text-purple-700 rounded-full flex items-center justify-center mb-3">
-                <i class="fa-solid fa-eye-low-vision text-lg"></i>
-              </div>
-              <h3 class="font-bold text-slate-900 text-sm">Visual Impairment</h3>
-              <p class="text-xs text-slate-500 mt-1">Screen Reader / Audio Specs</p>
-            </div>
-
-            <div onclick="switchTab('jobs-portal')" class="bg-white p-5 rounded-xl border border-slate-200 hover:border-emerald-600 cursor-pointer shadow-sm hover:shadow transition-all text-center">
-              <div class="w-10 h-10 mx-auto bg-blue-100 text-blue-700 rounded-full flex items-center justify-center mb-3">
-                <i class="fa-solid fa-ear-deaf text-lg"></i>
-              </div>
-              <h3 class="font-bold text-slate-900 text-sm">Hearing Impairment</h3>
-              <p class="text-xs text-slate-500 mt-1">Live Captions & Sign Lang.</p>
-            </div>
-
-            <div onclick="switchTab('jobs-portal')" class="bg-white p-5 rounded-xl border border-slate-200 hover:border-emerald-600 cursor-pointer shadow-sm hover:shadow transition-all text-center">
-              <div class="w-10 h-10 mx-auto bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mb-3">
-                <i class="fa-solid fa-wheelchair text-lg"></i>
-              </div>
-              <h3 class="font-bold text-slate-900 text-sm">Locomotor / Physical</h3>
-              <p class="text-xs text-slate-500 mt-1">Ramps, Lifts & Ergonomics</p>
-            </div>
-
-            <div onclick="switchTab('jobs-portal')" class="bg-white p-5 rounded-xl border border-slate-200 hover:border-emerald-600 cursor-pointer shadow-sm hover:shadow transition-all text-center">
-              <div class="w-10 h-10 mx-auto bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mb-3">
-                <i class="fa-solid fa-brain text-lg"></i>
-              </div>
-              <h3 class="font-bold text-slate-900 text-sm">Neurodivergent</h3>
-              <p class="text-xs text-slate-500 mt-1">Quiet Workspaces & Flexibility</p>
-            </div>
-
-            <div onclick="switchTab('jobs-portal')" class="bg-white p-5 rounded-xl border border-slate-200 hover:border-emerald-600 cursor-pointer shadow-sm hover:shadow transition-all text-center">
-              <div class="w-10 h-10 mx-auto bg-rose-100 text-rose-700 rounded-full flex items-center justify-center mb-3">
-                <i class="fa-solid fa-house-laptop text-lg"></i>
-              </div>
-              <h3 class="font-bold text-slate-900 text-sm">Remote Assistive</h3>
-              <p class="text-xs text-slate-500 mt-1">100% Work-From-Home</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SUCCESS STORIES / TESTIMONIALS -->
-      <section class="py-16 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center max-w-2xl mx-auto mb-12">
-            <h2 class="text-3xl font-bold text-slate-900">Voices of Saksham</h2>
-            <p class="text-slate-600 text-sm mt-2">Real impact created by bridging talent with compassionate recruiters.</p>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <!-- Testimonial 1 -->
-            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
-              <div class="flex items-center gap-4 mb-4">
-                <div class="w-12 h-12 bg-emerald-600 text-white font-bold rounded-full flex items-center justify-center text-lg">
-                  RP
-                </div>
-                <div>
-                  <h3 class="font-bold text-slate-900">Rohan Patel</h3>
-                  <p class="text-xs text-slate-500">Accessibility QA Specialist (Visually Impaired)</p>
-                </div>
-              </div>
-              <p class="text-slate-700 text-sm italic">
-                "Finding a recruiter who understands screen reader setup used to be exhausting. Through Saksham, I got matched with a tech firm that provided NVDA software configuration on Day 1. It gave me financial independence."
-              </p>
-            </div>
-
-            <!-- Testimonial 2 -->
-            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
-              <div class="flex items-center gap-4 mb-4">
-                <div class="w-12 h-12 bg-amber-600 text-white font-bold rounded-full flex items-center justify-center text-lg">
-                  SK
-                </div>
-                <div>
-                  <h3 class="font-bold text-slate-900">Sunita K.</h3>
-                  <p class="text-xs text-slate-500">Head of People & Inclusion at TechCorp</p>
-                </div>
-              </div>
-              <p class="text-slate-700 text-sm italic">
-                "Saksham simplified our hiring diversity initiatives. The platform educated our recruiters on proper interview accommodations and helped us hire skilled developers with locomotor impairments."
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
     </div>
 
-    <!-- ================================================================= -->
-    <!-- 2. SPECIALLY-ABLED JOBS PORTAL                                    -->
-    <!-- ================================================================= -->
-    <div id="jobs-portal" class="tab-content hidden py-10 bg-slate-50">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Header & Navigation -->
+    <header>
+        <div class="container navbar">
+            <a href="#home" class="logo">SAKSHAM</a>
+            <button class="mobile-menu-btn" onclick="toggleMenu()">☰</button>
+            <nav class="nav-links" id="nav-links">
+                <a href="#home">Home</a>
+                <a href="#jobs">Find Jobs</a>
+                <a href="#home" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'}); return false;">About</a>
+                <div id="auth-nav-section" style="display:flex; gap:1.5rem; align-items:center;"></div>
+            </nav>
+        </div>
+    </header>
+
+    <main id="app-content" class="container">
         
-        <!-- Header Banner -->
-        <div class="bg-slate-900 text-white p-8 rounded-2xl mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-          <div>
-            <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest">Candidate Job Search</span>
-            <h1 class="text-3xl font-extrabold mt-1">Accessible Job Listings Portal</h1>
-            <p class="text-slate-300 text-sm mt-1 max-w-xl">Search positions with verified accommodation features including screen reader support, accessible campuses, and remote flexibility.</p>
-          </div>
-          <button onclick="switchTab('recruiter-portal')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-sm shrink-0">
-            Are You Hiring? Post a Job
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          
-          <!-- FILTERS PANEL -->
-          <div class="bg-white p-6 rounded-2xl border border-slate-200 h-fit space-y-6">
-            <h2 class="font-bold text-slate-900 text-base border-b pb-3 flex items-center justify-between">
-              <span><i class="fa-solid fa-filter text-emerald-600 mr-2"></i> Refine Search</span>
-              <button onclick="resetFilters()" class="text-xs text-emerald-600 hover:underline">Reset</button>
-            </h2>
-
-            <!-- Search Keyword -->
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-2">Search Role or Skill</label>
-              <div class="relative">
-                <input type="text" id="job-search-input" onkeyup="filterJobs()" placeholder="e.g. Developer, Designer, Accountant..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
-              </div>
+        <!-- VIEW: HOME -->
+        <section id="view-home" class="view active">
+            <div class="hero">
+                <div class="hero-text">
+                    <h1>Empowering Abilities.<br>Connecting Opportunities.</h1>
+                    <p>Saksham is a digital employment ecosystem bridging the gap between specially-abled individuals and inclusive job recruiters. We eliminate accessibility barriers to promote financial independence.</p>
+                    <div style="display: flex; gap: 1rem; justify-content: center;">
+                        <a href="#jobs" class="btn btn-primary">Find Jobs</a>
+                        <a href="#signup" class="btn btn-outline guest-only">Join Saksham</a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-shape">
+                        <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                </div>
             </div>
 
-            <!-- Disability Category Accommodation -->
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-2">Disability Accommodation Required</label>
-              <div class="space-y-2 text-xs">
-                <label class="flex items-center gap-2 text-slate-700 cursor-pointer">
-                  <input type="checkbox" value="Visual Impairment" onchange="filterJobs()" class="job-filter-check rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                  Screen Reader / Audio Ready
-                </label>
-                <label class="flex items-center gap-2 text-slate-700 cursor-pointer">
-                  <input type="checkbox" value="Hearing Impairment" onchange="filterJobs()" class="job-filter-check rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                  Live Captions / Sign Language
-                </label>
-                <label class="flex items-center gap-2 text-slate-700 cursor-pointer">
-                  <input type="checkbox" value="Locomotor" onchange="filterJobs()" class="job-filter-check rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                  Wheelchair / Ramp Access
-                </label>
-                <label class="flex items-center gap-2 text-slate-700 cursor-pointer">
-                  <input type="checkbox" value="Neurodivergent" onchange="filterJobs()" class="job-filter-check rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                  Neurodivergent Friendly Workspace
-                </label>
-              </div>
+            <div id="about" class="mt-2 mb-2 text-center">
+                <h2>Breaking Barriers to Employment</h2>
+                <p style="max-width: 800px; margin: 0 auto; color: var(--text-light);">
+                    People with disabilities often face limited access to suitable employment, physical/digital accessibility barriers, and difficulty finding inclusive employers. Saksham solves this by providing a centralized, accessible platform tailored for specially-abled candidates.
+                </p>
             </div>
 
-            <!-- Job Type -->
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-2">Workplace Format</label>
-              <select id="work-type-filter" onchange="filterJobs()" class="w-full p-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                <option value="All">All Formats</option>
-                <option value="Remote">100% Remote</option>
-                <option value="Hybrid">Hybrid</option>
-                <option value="Onsite">Accessible Onsite Campus</option>
-              </select>
+            <div class="mt-2 mb-2">
+                <h2 class="text-center">How Saksham Works</h2>
+                <div class="grid grid-3 mt-2">
+                    <div class="card text-center">
+                        <div style="font-size: 2.5rem; color: var(--primary); font-weight: 700; margin-bottom: 1rem;">01</div>
+                        <h3>Create Your Profile</h3>
+                        <p class="text-light">Candidates create their profile highlighting skills and accessibility needs.</p>
+                    </div>
+                    <div class="card text-center">
+                        <div style="font-size: 2.5rem; color: var(--primary); font-weight: 700; margin-bottom: 1rem;">02</div>
+                        <h3>Discover Opportunities</h3>
+                        <p class="text-light">Explore jobs tailored for accessibility requirements.</p>
+                    </div>
+                    <div class="card text-center">
+                        <div style="font-size: 2.5rem; color: var(--primary); font-weight: 700; margin-bottom: 1rem;">03</div>
+                        <h3>Connect & Grow</h3>
+                        <p class="text-light">Recruiters connect with suitable candidates directly.</p>
+                    </div>
+                </div>
             </div>
-          </div>
 
-          <!-- JOB LISTINGS DISPLAY CONTAINER -->
-          <div class="lg:col-span-3 space-y-4" id="job-cards-container">
-            <!-- Dynamic jobs will render here via JS -->
-          </div>
-
-        </div>
-
-      </div>
-    </div>
-
-    <!-- ================================================================= -->
-    <!-- 3. RECRUITER PORTAL                                               -->
-    <!-- ================================================================= -->
-    <div id="recruiter-portal" class="tab-content hidden py-10 bg-slate-50">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="bg-emerald-900 text-white p-8 rounded-2xl mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div>
-            <span class="text-xs font-bold text-amber-300 uppercase tracking-widest">Recruiter Hub</span>
-            <h1 class="text-3xl font-extrabold mt-1">Post Inclusive Job Positions</h1>
-            <p class="text-emerald-100 text-sm mt-1 max-w-xl">Reach qualified specially-abled candidates by transparently listing workplace accessibility accommodations.</p>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="text-xs bg-emerald-800 border border-emerald-700 px-3 py-1.5 rounded-lg text-emerald-200">
-              <i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Recruiter Verified
-            </span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
-          <!-- POST A JOB FORM -->
-          <div class="lg:col-span-2 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
-            <h2 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-              <i class="fa-solid fa-pen-to-square text-emerald-600"></i> Create Accessible Position Listing
-            </h2>
-
-            <form id="recruiter-post-form" onsubmit="handleJobPost(event)" class="space-y-6">
-              
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Company Name *</label>
-                  <input type="text" required id="form-company" placeholder="e.g. AbleTech Solutions" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <div class="stats-section">
+                <div class="container grid grid-3">
+                    <div class="stat-card">
+                        <h3 id="stat-jobs">50+</h3>
+                        <p>Opportunities</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="stat-cands">250+</h3>
+                        <p>Candidates</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="stat-recs">100+</h3>
+                        <p>Recruiters</p>
+                    </div>
                 </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Job Title *</label>
-                  <input type="text" required id="form-title" placeholder="e.g. Accessibility QA Tester" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+
+            <div class="mt-2">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2>Featured Opportunities</h2>
+                    <a href="#jobs" class="btn btn-outline btn-sm">View All Jobs</a>
                 </div>
-              </div>
+                <div class="grid grid-3 mt-2" id="home-featured-jobs"></div>
+            </div>
+        </section>
 
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Location / Format *</label>
-                  <select id="form-worktype" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
-                    <option value="Remote">Remote</option>
-                    <option value="Hybrid">Hybrid</option>
-                    <option value="Onsite">Onsite Accessible Campus</option>
-                  </select>
+        <!-- VIEW: LOGIN -->
+        <section id="view-login" class="view">
+            <div class="card auth-card">
+                <h2 class="text-center">Welcome Back</h2>
+                <form id="login-form" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label" for="login-email">Gmail / Email</label>
+                        <input type="email" id="login-email" class="form-control" required placeholder="demo@gmail.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="login-password">Password</label>
+                        <input type="password" id="login-password" class="form-control" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+                </form>
+                <div class="mt-2" style="background: #f1f5f9; padding: 1rem; border-radius: var(--radius); font-size: 0.85rem;">
+                    <strong>Demo Credentials:</strong><br>
+                    Admin: admin@saksham.demo / admin123<br>
+                    Candidate: candidate@saksham.demo / candidate123<br>
+                    Recruiter: recruiter@saksham.demo / recruiter123
                 </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">City / Region</label>
-                  <input type="text" id="form-location" placeholder="e.g. Bengaluru / Remote" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Salary Range (Annual)</label>
-                  <input type="text" id="form-salary" placeholder="e.g. ₹6,00,000 - ₹10,00,000" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                </div>
-              </div>
+            </div>
+        </section>
 
-              <!-- Accessibility Accommodations Offered -->
-              <div class="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200">
-                <label class="block text-xs font-bold text-emerald-900 mb-2">Select Accommodations Offered for this Role *</label>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
-                  <label class="flex items-center gap-2 cursor-pointer bg-white p-2 rounded border border-emerald-200">
-                    <input type="checkbox" id="acc-visual" value="Visual Impairment" class="accent-emerald-600">
-                    Screen Reader / Braille Support
-                  </label>
-                  <label class="flex items-center gap-2 cursor-pointer bg-white p-2 rounded border border-emerald-200">
-                    <input type="checkbox" id="acc-hearing" value="Hearing Impairment" class="accent-emerald-600">
-                    Live Sign Interpreter / Captions
-                  </label>
-                  <label class="flex items-center gap-2 cursor-pointer bg-white p-2 rounded border border-emerald-200">
-                    <input type="checkbox" id="acc-locomotor" value="Locomotor" class="accent-emerald-600">
-                    Wheelchair / Ramp Infrastructure
-                  </label>
-                  <label class="flex items-center gap-2 cursor-pointer bg-white p-2 rounded border border-emerald-200">
-                    <input type="checkbox" id="acc-neuro" value="Neurodivergent" class="accent-emerald-600">
-                    Flexible / Low-Sensory Hours
-                  </label>
-                </div>
-              </div>
+        <!-- VIEW: SIGNUP -->
+        <section id="view-signup" class="view">
+            <div class="card auth-card">
+                <h2 class="text-center">Join Saksham</h2>
+                <form id="signup-form" onsubmit="handleSignup(event)">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="signup-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Gmail / Email</label>
+                        <input type="email" id="signup-email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="signup-password" class="form-control" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" id="signup-confirm" class="form-control" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+                </form>
+            </div>
+        </section>
 
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Job Description & Inclusive Requirements *</label>
-                <textarea required id="form-description" rows="4" placeholder="Describe key roles, skill sets, and assistive equipment supported..." class="w-full p-3 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
-              </div>
+        <!-- VIEW: PENDING -->
+        <section id="view-pending" class="view">
+            <div class="card" style="max-width: 600px; margin: 4rem auto; text-align: center;">
+                <h2>Account Pending Approval</h2>
+                <p class="mt-2 mb-2 text-light">Your account is created and awaiting Admin role assignment.</p>
+                <button onclick="logout()" class="btn btn-outline">Logout</button>
+            </div>
+        </section>
 
-              <div class="flex justify-end gap-3">
-                <button type="reset" class="px-5 py-2.5 border border-slate-300 text-slate-700 font-semibold text-sm rounded-lg hover:bg-slate-100">Reset</button>
-                <button type="submit" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-lg shadow-md">Publish Job Listing</button>
-              </div>
-
-            </form>
-          </div>
-
-          <!-- RECRUITER GUIDANCE & STATS -->
-          <div class="space-y-6">
+        <!-- VIEW: JOBS -->
+        <section id="view-jobs" class="view">
+            <div class="dashboard-header">
+                <h2>Find Opportunities</h2>
+            </div>
             
-            <div class="bg-white p-6 rounded-2xl border border-slate-200">
-              <h3 class="font-bold text-slate-900 text-base mb-3 flex items-center gap-2">
-                <i class="fa-solid fa-graduation-cap text-amber-500"></i> Recruiter Inclusion Guide
-              </h3>
-              <ul class="space-y-3 text-xs text-slate-600">
-                <li class="flex items-start gap-2">
-                  <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
-                  <span><strong>Accessible Resumes:</strong> Enable screen reader parseable PDF or TXT submission formats.</span>
-                </li>
-                <li class="flex items-start gap-2">
-                  <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
-                  <span><strong>Interview Readiness:</strong> Offer candidates choice of chat, sign interpreter, or phone calls.</span>
-                </li>
-                <li class="flex items-start gap-2">
-                  <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
-                  <span><strong>Workstation Support:</strong> State upfront if ergonomics or assistive software budgets are provided.</span>
-                </li>
-              </ul>
+            <div class="card mb-2">
+                <form id="job-search-form" style="display: flex; gap: 1rem; flex-wrap: wrap;" onsubmit="event.preventDefault(); renderJobsList();">
+                    <input type="text" id="search-keyword" class="form-control" placeholder="Job title, company..." style="flex: 1; min-width: 250px;">
+                    <select id="search-worktype" class="form-control" style="width: auto;">
+                        <option value="">All Work Types</option>
+                        <option value="Remote">Remote</option>
+                        <option value="On-site">On-site</option>
+                        <option value="Hybrid">Hybrid</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </form>
             </div>
 
-            <!-- Active Postings Counter Card -->
-            <div class="bg-gradient-to-br from-slate-900 to-emerald-950 text-white p-6 rounded-2xl">
-              <h3 class="font-bold text-sm text-emerald-400">Saksham Recruiter Metrics</h3>
-              <div class="mt-4 flex items-baseline gap-2">
-                <span class="text-4xl font-extrabold" id="active-postings-count">6</span>
-                <span class="text-xs text-slate-300">Active postings in candidate pool</span>
-              </div>
-              <p class="text-xs text-slate-400 mt-2">Average candidate response time: <strong>24 Hours</strong></p>
+            <div class="grid grid-3" id="public-jobs-container"></div>
+        </section>
+
+        <!-- VIEW: JOB DETAILS -->
+        <section id="view-job-details" class="view">
+            <a href="#jobs" class="btn btn-outline btn-sm mb-2">&larr; Back to Jobs</a>
+            <div class="card" id="job-details-container"></div>
+        </section>
+
+        <!-- VIEW: CANDIDATE DASHBOARD -->
+        <section id="view-candidate" class="view">
+            <div class="dashboard-header">
+                <h2 id="cand-welcome">Welcome, Candidate</h2>
+                <a href="#jobs" class="btn btn-primary">Find New Jobs</a>
             </div>
 
-          </div>
+            <div class="dashboard-tabs">
+                <button class="tab-btn active" onclick="switchTab('cand', 'dash')">Dashboard</button>
+                <button class="tab-btn" onclick="switchTab('cand', 'saved')">Saved Jobs</button>
+                <button class="tab-btn" onclick="switchTab('cand', 'apps')">My Applications</button>
+            </div>
 
-        </div>
-
-      </div>
-    </div>
-
-    <!-- ================================================================= -->
-    <!-- 4. COMPANY DIRECTORY & JOB VIEW                                   -->
-    <!-- ================================================================= -->
-    <div id="directory-portal" class="tab-content hidden py-10 bg-slate-50">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="mb-8">
-          <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest">Inclusive Employers</span>
-          <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Verified Partner Companies</h1>
-          <p class="text-slate-600 text-sm mt-1">Organizations committed to accessibility standards and equal-wage employment.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          
-          <!-- Company 1 -->
-          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="flex items-center gap-3 mb-4">
-                <div class="w-12 h-12 bg-blue-100 text-blue-700 font-bold rounded-xl flex items-center justify-center text-xl">
-                  AT
+            <div id="cand-dash" class="tab-content active">
+                <div class="dash-stats-grid">
+                    <div class="dash-stat-card">
+                        <h4>Applications Submitted</h4>
+                        <p id="cand-stat-apps">0</p>
+                    </div>
+                    <div class="dash-stat-card">
+                        <h4>Saved Jobs</h4>
+                        <p id="cand-stat-saved">0</p>
+                    </div>
                 </div>
+                <h3>Recommended for you</h3>
+                <div class="grid grid-3 mt-2" id="cand-recom-jobs"></div>
+            </div>
+
+            <div id="cand-saved" class="tab-content">
+                <h3>Saved Jobs</h3>
+                <div class="grid grid-3 mt-2" id="cand-saved-jobs-list"></div>
+            </div>
+
+            <div id="cand-apps" class="tab-content">
+                <div class="flex justify-between items-center mb-2 flex-wrap gap-1">
+                    <h3>My Applications</h3>
+                    <button class="btn btn-excel btn-sm" onclick="exportCandidateAppsToExcel()">📊 Export My Applications (.xlsx)</button>
+                </div>
+                <div class="table-responsive mt-2">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Job Title</th>
+                                <th>Company</th>
+                                <th>Date Applied</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cand-apps-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: RECRUITER DASHBOARD -->
+        <section id="view-recruiter" class="view">
+            <div class="dashboard-header">
+                <h2 id="rec-welcome">Recruiter Dashboard</h2>
+                <div class="flex gap-1 flex-wrap">
+                    <button class="btn btn-gsheets btn-sm" onclick="openGSheetsModal()">💚 Google Sheets Setup</button>
+                    <button class="btn btn-excel btn-sm" onclick="triggerJobExcelUpload()">📊 Bulk Import (.xlsx)</button>
+                    <button class="btn btn-primary" onclick="switchTab('rec', 'post')">Post a Job</button>
+                </div>
+            </div>
+
+            <div class="gsheets-bar flex justify-between items-center flex-wrap gap-1">
                 <div>
-                  <h3 class="font-bold text-slate-900">AbleTech Systems</h3>
-                  <span class="text-xs text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">100% Accessible Office</span>
+                    <strong>Google Sheets Status:</strong> <span id="rec-gsheets-status" class="badge badge-yellow">Not Configured</span>
                 </div>
-              </div>
-              <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-                Pioneering cloud solutions software company offering customized assistive workstations, braille printers, and full remote-work options.
-              </p>
+                <button class="btn btn-outline-gsheets btn-sm" onclick="syncDataToGoogleSheets('recruiter')">🔄 Push Listings to Google Sheet</button>
             </div>
-            <div class="border-t pt-4 flex justify-between items-center text-xs">
-              <span class="text-slate-500">Active Roles: <strong>3</strong></span>
-              <button onclick="switchTab('jobs-portal')" class="text-emerald-600 hover:text-emerald-700 font-bold">View Openings &rarr;</button>
-            </div>
-          </div>
 
-          <!-- Company 2 -->
-          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="flex items-center gap-3 mb-4">
-                <div class="w-12 h-12 bg-emerald-100 text-emerald-700 font-bold rounded-xl flex items-center justify-center text-xl">
-                  ID
+            <div class="dashboard-tabs">
+                <button class="tab-btn active" onclick="switchTab('rec', 'dash')">Overview</button>
+                <button class="tab-btn" onclick="switchTab('rec', 'listings')">My Listings</button>
+                <button class="tab-btn" onclick="switchTab('rec', 'apps')">Applications Received</button>
+                <button class="tab-btn" onclick="switchTab('rec', 'post')">Post Job</button>
+            </div>
+
+            <div id="rec-dash" class="tab-content active">
+                <div class="dash-stats-grid">
+                    <div class="dash-stat-card">
+                        <h4>Active Listings</h4>
+                        <p id="rec-stat-active">0</p>
+                    </div>
+                    <div class="dash-stat-card">
+                        <h4>Total Applications</h4>
+                        <p id="rec-stat-apps">0</p>
+                    </div>
                 </div>
+            </div>
+
+            <div id="rec-listings" class="tab-content">
+                <div class="table-responsive mt-2">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Job Title</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Apps</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rec-listings-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="rec-apps" class="tab-content">
+                <div class="table-responsive mt-2">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Candidate Name</th>
+                                <th>Email</th>
+                                <th>Job Applied For</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Update</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rec-apps-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="rec-post" class="tab-content">
+                <div class="card">
+                    <h3>Create New Job Listing</h3>
+                    <form id="post-job-form" onsubmit="handlePostJob(event)" class="mt-2">
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Job Title</label>
+                                <input type="text" id="pj-title" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Company Name</label>
+                                <input type="text" id="pj-company" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Location</label>
+                                <input type="text" id="pj-location" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Salary/Compensation</label>
+                                <input type="text" id="pj-salary" class="form-control" placeholder="e.g. $50,000 / year" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Work Type</label>
+                                <select id="pj-worktype" class="form-control" required>
+                                    <option value="On-site">On-site</option>
+                                    <option value="Remote">Remote</option>
+                                    <option value="Hybrid">Hybrid</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Accessibility Support</label>
+                                <select id="pj-access" class="form-control" required>
+                                    <option value="Wheelchair Accessible">Wheelchair Accessible</option>
+                                    <option value="Screen Reader Compatible">Screen Reader Compatible</option>
+                                    <option value="Flexible Working Hours">Flexible Working Hours</option>
+                                    <option value="Sign Language Support">Sign Language Support</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group mt-2">
+                            <label class="form-label">Required Skills</label>
+                            <input type="text" id="pj-skills" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Job Description</label>
+                            <textarea id="pj-desc" class="form-control" rows="3" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Responsibilities</label>
+                            <textarea id="pj-resp" class="form-control" rows="2" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-2">Publish Job</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: ADMIN DASHBOARD -->
+        <section id="view-admin" class="view">
+            <div class="dashboard-header">
+                <h2>Admin Dashboard</h2>
+                <div class="flex gap-1 flex-wrap">
+                    <button class="btn btn-gsheets btn-sm" onclick="openGSheetsModal()">💚 Google Sheets API Setup</button>
+                    <button class="btn btn-excel btn-sm" onclick="exportAllAdminDataToExcel()">📊 Export Workbook (.xlsx)</button>
+                </div>
+            </div>
+
+            <div class="gsheets-bar flex justify-between items-center flex-wrap gap-1">
                 <div>
-                  <h3 class="font-bold text-slate-900">Inclusive Design Labs</h3>
-                  <span class="text-xs text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Sign Language Friendly</span>
+                    <strong>Google Sheets Live Cloud Sync:</strong> Push all users, jobs & applications directly to Google Sheets.
                 </div>
-              </div>
-              <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-                Design consultancy firm with in-house sign language interpreters, live-captioned all-hands meetings, and neurodivergent-friendly spaces.
-              </p>
-            </div>
-            <div class="border-t pt-4 flex justify-between items-center text-xs">
-              <span class="text-slate-500">Active Roles: <strong>2</strong></span>
-              <button onclick="switchTab('jobs-portal')" class="text-emerald-600 hover:text-emerald-700 font-bold">View Openings &rarr;</button>
-            </div>
-          </div>
-
-          <!-- Company 3 -->
-          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="flex items-center gap-3 mb-4">
-                <div class="w-12 h-12 bg-purple-100 text-purple-700 font-bold rounded-xl flex items-center justify-center text-xl">
-                  HF
+                <div class="flex gap-1">
+                    <button class="btn btn-gsheets btn-sm" onclick="syncDataToGoogleSheets('admin')">🔄 Sync Database to Google Sheets</button>
                 </div>
-                <div>
-                  <h3 class="font-bold text-slate-900">Harmony Financial</h3>
-                  <span class="text-xs text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Ergonomic Campus</span>
+            </div>
+
+            <div class="dashboard-tabs">
+                <button class="tab-btn active" onclick="switchTab('admin', 'dash')">Overview</button>
+                <button class="tab-btn" onclick="switchTab('admin', 'users')">Manage Users</button>
+                <button class="tab-btn" onclick="switchTab('admin', 'jobs')">Manage Jobs</button>
+                <button class="tab-btn" onclick="switchTab('admin', 'apps')">Platform Applications</button>
+            </div>
+
+            <div id="admin-dash" class="tab-content active">
+                <div class="dash-stats-grid">
+                    <div class="dash-stat-card">
+                        <h4>Total Users</h4>
+                        <p id="admin-stat-users">0</p>
+                    </div>
+                    <div class="dash-stat-card">
+                        <h4>Pending Users</h4>
+                        <p id="admin-stat-pending" style="color: var(--warning);">0</p>
+                    </div>
+                    <div class="dash-stat-card">
+                        <h4>Total Jobs</h4>
+                        <p id="admin-stat-jobs">0</p>
+                    </div>
+                    <div class="dash-stat-card">
+                        <h4>Total Applications</h4>
+                        <p id="admin-stat-apps">0</p>
+                    </div>
                 </div>
-              </div>
-              <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-                Global financial analytics hub with wide ramp structures, automated doors, motorized wheelchair fleets, and hybrid job schedules.
-              </p>
             </div>
-            <div class="border-t pt-4 flex justify-between items-center text-xs">
-              <span class="text-slate-500">Active Roles: <strong>4</strong></span>
-              <button onclick="switchTab('jobs-portal')" class="text-emerald-600 hover:text-emerald-700 font-bold">View Openings &rarr;</button>
+
+            <div id="admin-users" class="tab-content">
+                <div class="table-responsive mt-2">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Current Role</th>
+                                <th>Update Role</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-users-table"></tbody>
+                    </table>
+                </div>
             </div>
-          </div>
 
+            <div id="admin-jobs" class="tab-content">
+                <div class="table-responsive mt-2">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Company</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-jobs-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="admin-apps" class="tab-content">
+                <div class="table-responsive mt-2">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Candidate Email</th>
+                                <th>Job ID</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-apps-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container text-center">
+            <p>&copy; 2026 Saksham Platform Prototype. Built with HTML, CSS, Vanilla JS & Google Sheets API.</p>
         </div>
+    </footer>
 
-      </div>
-    </div>
+    <!-- ==============================
+         JAVASCRIPT LOGIC
+         ============================== -->
+    <script>
+        // ==========================================
+        // 1. DATA INITIALIZATION
+        // ==========================================
+        function initDB() {
+            if (!localStorage.getItem('users')) {
+                const demoUsers = [
+                    { id: 'u1', name: 'System Admin', email: 'admin@saksham.demo', password: 'admin123', type: 'Admin', savedJobs: [] },
+                    { id: 'u2', name: 'Demo Candidate', email: 'candidate@saksham.demo', password: 'candidate123', type: 'Candidate', savedJobs: [] },
+                    { id: 'u3', name: 'Demo Recruiter', email: 'recruiter@saksham.demo', password: 'recruiter123', type: 'Recruiter', savedJobs: [] },
+                    { id: 'u4', name: 'New User', email: 'pending@saksham.demo', password: 'password', type: 'Pending', savedJobs: [] }
+                ];
+                localStorage.setItem('users', JSON.stringify(demoUsers));
+            }
 
-  </main>
+            if (!localStorage.getItem('jobs')) {
+                const demoJobs = [
+                    {
+                        id: 'j1', recruiterId: 'u3',
+                        title: 'Accessible Customer Support Associate', company: 'InclusiveWorks', location: 'New York, NY',
+                        workType: 'Remote', salary: '$40,000 - $50,000 / year',
+                        skills: 'Communication, Empathy, CRM', access: 'Screen Reader Compatible',
+                        desc: 'Remote customer support role. Software tested for screen reader compatibility.',
+                        resp: 'Handle inquiries, troubleshoot issues.', date: new Date().toISOString(), status: 'Open'
+                    },
+                    {
+                        id: 'j2', recruiterId: 'u3',
+                        title: 'Junior Data Entry Specialist', company: 'EnableTech', location: 'Austin, TX',
+                        workType: 'Hybrid', salary: '$35,000 / year',
+                        skills: 'Typing, Excel, Data', access: 'Wheelchair Accessible',
+                        desc: 'Austin office is 100% wheelchair accessible with ergonomic desks.',
+                        resp: 'Data entry, verification.', date: new Date().toISOString(), status: 'Open'
+                    }
+                ];
+                localStorage.setItem('jobs', JSON.stringify(demoJobs));
+            }
 
-  <!-- JOB DETAILS & APPLICATION MODAL -->
-  <div id="job-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative shadow-2xl border border-slate-200">
-      <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2 text-xl" aria-label="Close modal">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-
-      <div id="modal-content">
-        <!-- Dynamic job detail payload injected here -->
-      </div>
-    </div>
-  </div>
-
-  <!-- FOOTER -->
-  <footer class="bg-slate-950 text-slate-400 py-12 border-t border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-        <div>
-          <div class="flex items-center space-x-2 text-white mb-3">
-            <i class="fa-solid fa-hands-holding-child text-emerald-400 text-xl"></i>
-            <span class="font-extrabold tracking-tight text-lg">SAKSHAM</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Eliminating accessibility barriers and empowering financial independence for persons with impairments across the global workforce.
-          </p>
-        </div>
-
-        <div>
-          <h4 class="text-white text-xs uppercase font-extrabold tracking-wider mb-3">Quick Navigation</h4>
-          <ul class="space-y-2 text-xs">
-            <li><button onclick="switchTab('main-portal')" class="hover:text-emerald-400">Home Landing</button></li>
-            <li><button onclick="switchTab('jobs-portal')" class="hover:text-emerald-400">Find Jobs</button></li>
-            <li><button onclick="switchTab('recruiter-portal')" class="hover:text-emerald-400">Recruiter Portal</button></li>
-            <li><button onclick="switchTab('directory-portal')" class="hover:text-emerald-400">Inclusive Directory</button></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 class="text-white text-xs uppercase font-extrabold tracking-wider mb-3">Accessibility Assurance</h4>
-          <ul class="space-y-2 text-xs text-slate-400">
-            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> WCAG 2.1 AAA Compliant</li>
-            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Screen Reader Compatible</li>
-            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Keyboard Accessible</li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 class="text-white text-xs uppercase font-extrabold tracking-wider mb-3">Support & Feedback</h4>
-          <p class="text-xs text-slate-400 mb-3">Have feedback or need alternative accessible formats?</p>
-          <a href="mailto:support@saksham-ecosystem.org" class="text-xs font-semibold text-emerald-400 hover:underline">support@saksham-ecosystem.org</a>
-        </div>
-      </div>
-
-      <div class="border-t border-slate-800 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500">
-        <p>&copy; 2026 Saksham Digital Employment Ecosystem. All rights reserved.</p>
-        <p class="mt-2 sm:mt-0">Bridging talent & recruitment with equal opportunity.</p>
-      </div>
-    </div>
-  </footer>
-
-  <!-- JAVASCRIPT LOGIC -->
-  <script>
-    // INITIAL SAMPLE DATA FOR JOBS
-    let sampleJobs = [
-      {
-        id: 1,
-        title: "Accessibility QA Analyst",
-        company: "AbleTech Solutions",
-        location: "Bengaluru (Remote)",
-        workType: "Remote",
-        salary: "₹7,50,000 - ₹11,00,000",
-        accommodations: ["Visual Impairment", "Locomotor"],
-        description: "Test digital web apps using NVDA, JAWS, and TalkBack. Ideal position for visually impaired professionals with screen reader expertise.",
-        posted: "2 days ago"
-      },
-      {
-        id: 2,
-        title: "Full Stack Software Developer",
-        company: "Inclusive Design Labs",
-        location: "Hyderabad (Hybrid)",
-        workType: "Hybrid",
-        salary: "₹12,00,000 - ₹18,00,000",
-        accommodations: ["Hearing Impairment", "Neurodivergent"],
-        description: "Develop web products with a focus on web standards. Live sign language interpreter provided for all team syncs.",
-        posted: "1 day ago"
-      },
-      {
-        id: 3,
-        title: "Customer Success Executive",
-        company: "Harmony Financial",
-        location: "Mumbai (Onsite)",
-        workType: "Onsite",
-        salary: "₹5,00,000 - ₹7,50,000",
-        accommodations: ["Locomotor"],
-        description: "Handle incoming customer queries. Onsite campus features step-free ramp access, wide elevators, and dedicated ergonomics.",
-        posted: "3 days ago"
-      },
-      {
-        id: 4,
-        title: "Content & Copywriter",
-        company: "Empower Media",
-        location: "New Delhi (Remote)",
-        workType: "Remote",
-        salary: "₹6,00,000 - ₹8,50,000",
-        accommodations: ["Visual Impairment", "Hearing Impairment", "Neurodivergent"],
-        description: "Craft accessible blogs, documentation, and web content. Flexible deadlines and quiet-time working blocks.",
-        posted: "Just now"
-      },
-      {
-        id: 5,
-        title: "Data Operations Associate",
-        company: "NexGen Analytics",
-        location: "Pune (Remote)",
-        workType: "Remote",
-        salary: "₹6,50,000 - ₹9,00,000",
-        accommodations: ["Neurodivergent", "Locomotor"],
-        description: "Structure and verify customer databases. Asynchronous communication culture with high emphasis on accuracy over speed.",
-        posted: "4 days ago"
-      }
-    ];
-
-    // CURRENT STATE
-    let currentFontSize = 16;
-    let ttsActive = false;
-    let speechSynth = window.speechSynthesis;
-
-    // INITIALIZE ON LOAD
-    window.onload = function() {
-      renderJobs(sampleJobs);
-      updatePostingsCount();
-      setupTTSListeners();
-    };
-
-    // TAB SWITCHING FUNCTION
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-content').forEach(el => {
-        el.classList.add('hidden');
-        el.classList.remove('block');
-      });
-      document.getElementById(tabId).classList.remove('hidden');
-      document.getElementById(tabId).classList.add('block');
-
-      // Update active nav button styling
-      document.querySelectorAll('.nav-link').forEach(btn => {
-        btn.classList.remove('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
-        btn.classList.add('text-slate-600');
-      });
-
-      const activeBtn = document.getElementById('nav-' + tabId);
-      if (activeBtn) {
-        activeBtn.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
-        activeBtn.classList.remove('text-slate-600');
-      }
-
-      // Close mobile menu if open
-      document.getElementById('mobile-menu').classList.add('hidden');
-
-      // Scroll to top
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // MOBILE MENU TOGGLE
-    function toggleMobileMenu() {
-      const menu = document.getElementById('mobile-menu');
-      menu.classList.toggle('hidden');
-    }
-
-    // ACCESSIBILITY: FONT SIZING
-    function changeFontSize(delta) {
-      currentFontSize = Math.min(Math.max(14, currentFontSize + delta * 2), 24);
-      document.documentElement.style.fontSize = currentFontSize + 'px';
-    }
-
-    function resetFontSize() {
-      currentFontSize = 16;
-      document.documentElement.style.fontSize = '16px';
-    }
-
-    // ACCESSIBILITY: HIGH CONTRAST
-    function toggleHighContrast() {
-      document.body.classList.toggle('high-contrast');
-    }
-
-    // ACCESSIBILITY: DYSLEXIA FONT
-    function toggleDyslexicFont() {
-      document.body.classList.toggle('dyslexia-mode');
-    }
-
-    // ACCESSIBILITY: SCREEN READER / TTS ENGINE
-    function toggleTTS() {
-      ttsActive = !ttsActive;
-      const statusSpan = document.getElementById('tts-status');
-      const ttsBtn = document.getElementById('tts-btn');
-
-      if (ttsActive) {
-        statusSpan.innerText = "Screen Reader: ON";
-        ttsBtn.classList.remove('bg-accessible-blue');
-        ttsBtn.classList.add('bg-amber-500');
-        speakText("Saksham Screen Reader Helper Activated. Hover or click text to read out loud.");
-      } else {
-        statusSpan.innerText = "Screen Reader: Off";
-        ttsBtn.classList.remove('bg-amber-500');
-        ttsBtn.classList.add('bg-accessible-blue');
-        if (speechSynth) speechSynth.cancel();
-      }
-    }
-
-    function speakText(text) {
-      if (!speechSynth) return;
-      speechSynth.cancel(); // Stop ongoing speech
-      if (!text || text.trim() === '') return;
-      
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 1.0;
-      speechSynth.speak(utterance);
-    }
-
-    function setupTTSListeners() {
-      document.addEventListener('mouseover', function(e) {
-        if (!ttsActive) return;
-        const target = e.target.closest('h1, h2, h3, p, button, a, label, li');
-        if (target && !target.classList.contains('tts-reading')) {
-          document.querySelectorAll('.tts-reading').forEach(el => el.classList.remove('tts-reading'));
-          target.classList.add('tts-reading');
-          speakText(target.innerText);
+            if (!localStorage.getItem('applications')) {
+                localStorage.setItem('applications', JSON.stringify([]));
+            }
         }
-      });
-    }
+        initDB();
 
-    // RENDER JOBS CARDS
-    function renderJobs(jobsList) {
-      const container = document.getElementById('job-cards-container');
-      container.innerHTML = '';
+        const getDB = (key) => JSON.parse(localStorage.getItem(key)) || [];
+        const setDB = (key, data) => localStorage.setItem(key, JSON.stringify(data));
+        const getCurrentUser = () => JSON.parse(localStorage.getItem('currentUser'));
 
-      if (jobsList.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white p-12 text-center rounded-2xl border border-slate-200">
-            <i class="fa-solid fa-folder-open text-4xl text-slate-300 mb-3"></i>
-            <h3 class="text-lg font-bold text-slate-700">No positions matched your criteria</h3>
-            <p class="text-xs text-slate-500 mt-1">Try resetting your disability accommodation filters or keyword search.</p>
-            <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold">Clear All Filters</button>
-          </div>
-        `;
-        return;
-      }
+        // ==========================================
+        // 2. GOOGLE SHEETS API INTEGRATION MODULE
+        // ==========================================
+        function openGSheetsModal() {
+            const endpoint = localStorage.getItem('gsheets_endpoint') || '';
+            document.getElementById('gsheets-endpoint-input').value = endpoint;
+            document.getElementById('gsheets-modal').classList.add('active');
+        }
 
-      jobsList.forEach(job => {
-        const badgeHTML = job.accommodations.map(acc => {
-          let color = 'bg-slate-100 text-slate-700 border-slate-200';
-          if (acc === 'Visual Impairment') color = 'bg-purple-50 text-purple-700 border-purple-200';
-          if (acc === 'Hearing Impairment') color = 'bg-blue-50 text-blue-700 border-blue-200';
-          if (acc === 'Locomotor') color = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-          if (acc === 'Neurodivergent') color = 'bg-amber-50 text-amber-700 border-amber-200';
-          return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border ${color}">${acc}</span>`;
-        }).join(' ');
+        function closeGSheetsModal() {
+            document.getElementById('gsheets-modal').classList.remove('active');
+        }
 
-        const card = document.createElement('div');
-        card.className = "bg-white p-6 rounded-2xl border border-slate-200 hover:border-emerald-500 shadow-sm transition-all hover:shadow-md";
-        card.innerHTML = `
-          <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-3">
-            <div>
-              <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">${job.workType}</span>
-              <h3 class="text-xl font-bold text-slate-900 mt-1">${job.title}</h3>
-              <p class="text-xs font-medium text-slate-500">${job.company} &bull; ${job.location}</p>
-            </div>
-            <div class="text-right sm:text-right">
-              <span class="text-sm font-extrabold text-slate-900 block">${job.salary}</span>
-              <span class="text-[11px] text-slate-400">Posted ${job.posted}</span>
-            </div>
-          </div>
+        function saveGSheetsConfig() {
+            const endpoint = document.getElementById('gsheets-endpoint-input').value.trim();
+            if(!endpoint) {
+                showToast('Please enter a valid Google Apps Script Web App URL.', 'error');
+                return;
+            }
+            localStorage.setItem('gsheets_endpoint', endpoint);
+            showToast('Google Sheets Endpoint configured successfully!', 'success');
+            updateGSheetsUIStatus();
+            closeGSheetsModal();
+        }
 
-          <p class="text-xs text-slate-600 mb-4 line-clamp-2">${job.description}</p>
+        function updateGSheetsUIStatus() {
+            const endpoint = localStorage.getItem('gsheets_endpoint');
+            const badge = document.getElementById('rec-gsheets-status');
+            if(badge) {
+                if(endpoint) {
+                    badge.className = 'badge badge-green';
+                    badge.innerText = 'Connected to Google Sheets';
+                } else {
+                    badge.className = 'badge badge-yellow';
+                    badge.innerText = 'Not Configured';
+                }
+            }
+        }
 
-          <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-            <div class="flex flex-wrap gap-1.5">
-              ${badgeHTML}
-            </div>
-            <button onclick="openJobModal(${job.id})" class="px-4 py-2 bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-all focus:ring-2 focus:ring-emerald-500">
-              View & Apply <i class="fa-solid fa-arrow-right ml-1"></i>
-            </button>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
+        async function syncDataToGoogleSheets(role) {
+            const endpoint = localStorage.getItem('gsheets_endpoint');
+            if(!endpoint) {
+                showToast('Google Sheets Web App URL not configured. Opening Setup...', 'info');
+                openGSheetsModal();
+                return;
+            }
 
-    // FILTER JOBS LOGIC
-    function filterJobs() {
-      const searchVal = document.getElementById('job-search-input').value.toLowerCase();
-      const workTypeVal = document.getElementById('work-type-filter').value;
-      
-      const selectedAccs = Array.from(document.querySelectorAll('.job-filter-check:checked')).map(cb => cb.value);
+            const jobs = getDB('jobs');
+            const users = getDB('users');
 
-      const filtered = sampleJobs.filter(job => {
-        const matchesSearch = job.title.toLowerCase().includes(searchVal) || 
-                              job.company.toLowerCase().includes(searchVal) ||
-                              job.description.toLowerCase().includes(searchVal);
+            let payloadData = [];
+            if(role === 'recruiter') {
+                const user = getCurrentUser();
+                payloadData = jobs.filter(j => j.recruiterId === user.id);
+            } else {
+                payloadData = [...jobs, ...users];
+            }
 
-        const matchesWorkType = (workTypeVal === 'All') || (job.workType === workTypeVal);
+            showToast('Syncing with Google Sheets...', 'info');
 
-        const matchesAcc = selectedAccs.length === 0 || selectedAccs.some(acc => job.accommodations.includes(acc));
+            try {
+                // Send POST request to Google Apps Script Web App Endpoint
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    mode: 'no-cors', // Google Apps Script Web App standard mode
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'syncAll',
+                        payload: payloadData
+                    })
+                });
 
-        return matchesSearch && matchesWorkType && matchesAcc;
-      });
+                showToast('Successfully synced data to Google Sheets!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to connect to Google Sheets Web App Endpoint.', 'error');
+            }
+        }
 
-      renderJobs(filtered);
-    }
+        function testGoogleSheetsSync() {
+            syncDataToGoogleSheets('admin');
+        }
 
-    function resetFilters() {
-      document.getElementById('job-search-input').value = '';
-      document.getElementById('work-type-filter').value = 'All';
-      document.querySelectorAll('.job-filter-check').forEach(cb => cb.checked = false);
-      renderJobs(sampleJobs);
-    }
+        // ==========================================
+        // 3. EXCEL FILE SUPPORT (SheetJS)
+        // ==========================================
+        function exportToExcelFile(dataArray, filename, sheetName = 'Sheet1') {
+            if (!dataArray || dataArray.length === 0) {
+                showToast('No data available to export.', 'error');
+                return;
+            }
+            const worksheet = XLSX.utils.json_to_sheet(dataArray);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+            XLSX.writeFile(workbook, filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`);
+            showToast(`Exported ${filename} successfully!`, 'success');
+        }
 
-    // RECRUITER POSTING HANDLER
-    function handleJobPost(e) {
-      e.preventDefault();
-      
-      const company = document.getElementById('form-company').value;
-      const title = document.getElementById('form-title').value;
-      const workType = document.getElementById('form-worktype').value;
-      const location = document.getElementById('form-location').value || workType;
-      const salary = document.getElementById('form-salary').value || "Competitive / Equal Pay";
-      const description = document.getElementById('form-description').value;
+        function triggerJobExcelUpload() {
+            document.getElementById('excel-job-file-input').click();
+        }
 
-      const accommodations = [];
-      if (document.getElementById('acc-visual').checked) accommodations.push('Visual Impairment');
-      if (document.getElementById('acc-hearing').checked) accommodations.push('Hearing Impairment');
-      if (document.getElementById('acc-locomotor').checked) accommodations.push('Locomotor');
-      if (document.getElementById('acc-neuro').checked) accommodations.push('Neurodivergent');
+        function handleExcelJobImport(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const user = getCurrentUser();
+            const recruiterId = user ? user.id : 'u3';
 
-      if (accommodations.length === 0) {
-        alert("Please select at least one accommodation feature for this position.");
-        return;
-      }
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const data = new Uint8Array(evt.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheetName = workbook.SheetNames[0];
+                    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
 
-      const newJob = {
-        id: sampleJobs.length + 1,
-        title,
-        company,
-        location,
-        workType,
-        salary,
-        accommodations,
-        description,
-        posted: "Just now"
-      };
+                    const jobs = getDB('jobs');
+                    let added = 0;
+                    rows.forEach(row => {
+                        const title = row['Title'] || row['title'];
+                        const company = row['Company'] || row['company'];
+                        if (title && company) {
+                            jobs.push({
+                                id: 'j_' + generateId(),
+                                recruiterId: recruiterId,
+                                title: String(title), company: String(company),
+                                location: String(row['Location'] || 'Remote'),
+                                salary: String(row['Salary'] || 'Competitive'),
+                                workType: String(row['WorkType'] || 'Remote'),
+                                access: String(row['Accessibility'] || 'Screen Reader Compatible'),
+                                skills: String(row['Skills'] || 'General'),
+                                desc: String(row['Description'] || 'Imported listing.'),
+                                resp: String(row['Responsibilities'] || 'Standard duties.'),
+                                date: new Date().toISOString(), status: 'Open'
+                            });
+                            added++;
+                        }
+                    });
+                    if(added > 0) {
+                        setDB('jobs', jobs);
+                        showToast(`Imported ${added} jobs from Excel file!`);
+                        handleRoute();
+                    }
+                } catch(err) {
+                    showToast('Invalid Excel file format.', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
 
-      sampleJobs.unshift(newJob);
-      renderJobs(sampleJobs);
-      updatePostingsCount();
+        function exportCandidateAppsToExcel() {
+            const user = getCurrentUser();
+            const apps = getDB('applications').filter(a => a.candidateId === user.id);
+            const jobs = getDB('jobs');
+            const data = apps.map(a => {
+                const j = jobs.find(job => job.id === a.jobId) || {};
+                return { JobTitle: j.title || 'N/A', Company: j.company || 'N/A', Date: formatDate(a.date), Status: a.status };
+            });
+            exportToExcelFile(data, 'My_Applications.xlsx', 'Applications');
+        }
 
-      document.getElementById('recruiter-post-form').reset();
-      alert("Position published successfully to Saksham's candidate pool!");
-      switchTab('jobs-portal');
-    }
+        function exportAllAdminDataToExcel() {
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(getDB('users')), 'Users');
+            XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(getDB('jobs')), 'Jobs');
+            XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(getDB('applications')), 'Applications');
+            XLSX.writeFile(workbook, 'Saksham_Database.xlsx');
+            showToast('Exported complete database to Excel workbook!');
+        }
 
-    function updatePostingsCount() {
-      const el = document.getElementById('active-postings-count');
-      if (el) el.innerText = sampleJobs.length;
-    }
+        // ==========================================
+        // 4. ROUTING & UI
+        // ==========================================
+        function toggleMenu() { document.getElementById('nav-links').classList.toggle('show'); }
 
-    // MODAL HANDLERS FOR JOB VIEW
-    function openJobModal(jobId) {
-      const job = sampleJobs.find(j => j.id === jobId);
-      if (!job) return;
+        function updateNavbar() {
+            const user = getCurrentUser();
+            const authNav = document.getElementById('auth-nav-section');
+            document.querySelectorAll('.guest-only').forEach(el => el.style.display = user ? 'none' : 'inline-block');
 
-      const modalContent = document.getElementById('modal-content');
-      modalContent.innerHTML = `
-        <div class="space-y-4">
-          <div class="border-b pb-4">
-            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">${job.workType}</span>
-            <h2 class="text-2xl font-extrabold text-slate-900 mt-2">${job.title}</h2>
-            <p class="text-sm font-semibold text-slate-600">${job.company} &bull; ${job.location}</p>
-            <p class="text-xs text-emerald-700 font-bold mt-1">Salary: ${job.salary}</p>
-          </div>
+            if (!user) {
+                authNav.innerHTML = `
+                    <a href="#login" class="btn btn-outline btn-sm">Login</a>
+                    <a href="#signup" class="btn btn-primary btn-sm">Sign Up</a>
+                `;
+            } else {
+                let dashLink = '#home';
+                if (user.type === 'Candidate') dashLink = '#candidate-dashboard';
+                if (user.type === 'Recruiter') dashLink = '#recruiter-dashboard';
+                if (user.type === 'Admin') dashLink = '#admin-dashboard';
+                if (user.type === 'Pending') dashLink = '#pending';
 
-          <div>
-            <h4 class="text-xs uppercase font-extrabold text-slate-400 tracking-wider mb-2">Accessibility Accommodations Included</h4>
-            <div class="flex flex-wrap gap-2">
-              ${job.accommodations.map(a => `<span class="bg-slate-100 text-slate-800 text-xs font-bold px-3 py-1 rounded-lg border border-slate-200"><i class="fa-solid fa-universal-access text-emerald-600 mr-1.5"></i>${a}</span>`).join('')}
-            </div>
-          </div>
+                authNav.innerHTML = `
+                    <a href="${dashLink}" class="badge badge-blue" style="text-decoration:none;">${user.type} Dashboard</a>
+                    <button onclick="logout()" class="btn btn-outline btn-sm">Logout</button>
+                `;
+            }
+        }
 
-          <div>
-            <h4 class="text-xs uppercase font-extrabold text-slate-400 tracking-wider mb-2">Position Description</h4>
-            <p class="text-sm text-slate-700 leading-relaxed">${job.description}</p>
-          </div>
+        function handleRoute() {
+            let hash = window.location.hash.substring(1) || 'home';
+            let route = hash;
+            let param = null;
+            if(hash.startsWith('job-details-')) {
+                route = 'job-details';
+                param = hash.split('-').slice(2).join('-');
+            }
 
-          <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200 text-xs text-emerald-900">
-            <h4 class="font-bold flex items-center gap-1.5 mb-1">
-              <i class="fa-solid fa-shield-heart text-emerald-600"></i> Saksham Zero-Barrier Guarantee
-            </h4>
-            <p>This recruiter guarantees accessible interview modes (Sign language interpreter, captioning, or audio format) upon request.</p>
-          </div>
+            const user = getCurrentUser();
+            const protectedRoutes = {
+                'candidate-dashboard': 'Candidate',
+                'recruiter-dashboard': 'Recruiter',
+                'admin-dashboard': 'Admin',
+                'pending': 'Pending'
+            };
 
-          <!-- Application Form Inside Modal -->
-          <div class="border-t pt-4">
-            <h4 class="text-sm font-bold text-slate-900 mb-3">Submit Accessible Application</h4>
-            <form onsubmit="handleApplySubmit(event)" class="space-y-3 text-xs">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Full Name</label>
-                <input type="text" required placeholder="Your full name" class="w-full p-2.5 border border-slate-300 rounded-lg">
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Email / Phone Contact</label>
-                <input type="text" required placeholder="Your email address or phone" class="w-full p-2.5 border border-slate-300 rounded-lg">
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Specify Interview Accommodation Needed (Optional)</label>
-                <input type="text" placeholder="e.g. Screen reader chat interview, Sign language interpreter..." class="w-full p-2.5 border border-slate-300 rounded-lg">
-              </div>
-              <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="closeModal()" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg font-bold">Cancel</button>
-                <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow-sm">Submit Application</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      `;
+            if (protectedRoutes[route]) {
+                if (!user) {
+                    showToast('Please login to access this page.', 'error');
+                    window.location.hash = 'login';
+                    return;
+                }
+                if (user.type !== protectedRoutes[route] && user.type !== 'Admin') {
+                    showToast('Access denied.', 'error');
+                    window.location.hash = 'home';
+                    return;
+                }
+            }
 
-      document.getElementById('job-modal').classList.remove('hidden');
-      document.getElementById('job-modal').classList.add('flex');
-    }
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('nav-links').classList.remove('show');
 
-    function closeModal() {
-      document.getElementById('job-modal').classList.add('hidden');
-      document.getElementById('job-modal').classList.remove('flex');
-    }
+            let viewId = `view-${route}`;
+            if (route === 'candidate-dashboard') viewId = 'view-candidate';
+            if (route === 'recruiter-dashboard') viewId = 'view-recruiter';
+            if (route === 'admin-dashboard') viewId = 'view-admin';
+            
+            const viewEl = document.getElementById(viewId);
+            if(viewEl) {
+                viewEl.classList.add('active');
+                window.scrollTo(0, 0);
+            } else {
+                document.getElementById('view-home').classList.add('active');
+            }
 
-    function handleApplySubmit(e) {
-      e.preventDefault();
-      alert("Your application has been submitted to the recruiter with your accessibility specifications!");
-      closeModal();
-    }
-  </script>
+            if (route === 'home') loadHomeData();
+            if (route === 'jobs') renderJobsList();
+            if (route === 'job-details') renderJobDetails(param);
+            if (route === 'candidate-dashboard') loadCandidateDash();
+            if (route === 'recruiter-dashboard') loadRecruiterDash();
+            if (route === 'admin-dashboard') loadAdminDash();
+
+            updateNavbar();
+            updateGSheetsUIStatus();
+        }
+
+        window.addEventListener('hashchange', handleRoute);
+        window.addEventListener('load', handleRoute);
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function switchTab(role, tabName) {
+            document.querySelectorAll(`#view-${role === 'cand' ? 'candidate' : role} .tab-content`).forEach(t => t.classList.remove('active'));
+            document.querySelectorAll(`#view-${role === 'cand' ? 'candidate' : role} .tab-btn`).forEach(b => b.classList.remove('active'));
+            document.getElementById(`${role}-${tabName}`).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function formatDate(isoStr) {
+            if (!isoStr) return 'N/A';
+            return new Date(isoStr).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function generateId() { return Math.random().toString(36).substr(2, 9); }
+
+        // ==========================================
+        // 5. AUTHENTICATION
+        // ==========================================
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const pass = document.getElementById('login-password').value;
+            const users = getDB('users');
+            const user = users.find(u => u.email === email && u.password === pass);
+
+            if (user) {
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showToast(`Welcome back, ${user.name}!`);
+                if (user.type === 'Admin') window.location.hash = 'admin-dashboard';
+                else if (user.type === 'Recruiter') window.location.hash = 'recruiter-dashboard';
+                else if (user.type === 'Candidate') window.location.hash = 'candidate-dashboard';
+                else window.location.hash = 'pending';
+            } else {
+                showToast('Invalid credentials.', 'error');
+            }
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const pass = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm').value;
+
+            if (pass !== confirm) {
+                showToast('Passwords do not match.', 'error');
+                return;
+            }
+
+            const users = getDB('users');
+            if (users.find(u => u.email === email)) {
+                showToast('Email already in use.', 'error');
+                return;
+            }
+
+            const newUser = { id: 'u_' + generateId(), name, email, password: pass, type: 'Pending', savedJobs: [] };
+            users.push(newUser);
+            setDB('users', users);
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+            showToast('Account created!');
+            window.location.hash = 'pending';
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            showToast('Logged out.');
+            window.location.hash = 'home';
+        }
+
+        // ==========================================
+        // 6. PUBLIC & DASHBOARD RENDERERS
+        // ==========================================
+        function loadHomeData() {
+            const jobs = getDB('jobs');
+            const featured = jobs.filter(j => j.status === 'Open').slice(0, 3);
+            const container = document.getElementById('home-featured-jobs');
+            if(featured.length === 0) {
+                container.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">No jobs available.</div>`;
+            } else {
+                container.innerHTML = featured.map(j => buildJobCard(j)).join('');
+            }
+
+            const users = getDB('users');
+            document.getElementById('stat-jobs').innerText = jobs.length + '+';
+            document.getElementById('stat-cands').innerText = users.filter(u => u.type==='Candidate').length + '+';
+            document.getElementById('stat-recs').innerText = users.filter(u => u.type==='Recruiter').length + '+';
+        }
+
+        function renderJobsList() {
+            const jobs = getDB('jobs');
+            const keyword = document.getElementById('search-keyword')?.value.toLowerCase() || '';
+            const type = document.getElementById('search-worktype')?.value || '';
+
+            const filtered = jobs.filter(j => {
+                if (j.status !== 'Open') return false;
+                const matchKey = j.title.toLowerCase().includes(keyword) || j.company.toLowerCase().includes(keyword);
+                const matchType = type ? j.workType === type : true;
+                return matchKey && matchType;
+            });
+
+            const container = document.getElementById('public-jobs-container');
+            if(filtered.length === 0) {
+                container.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">No matching jobs found.</div>`;
+            } else {
+                container.innerHTML = filtered.map(j => buildJobCard(j)).join('');
+            }
+        }
+
+        function buildJobCard(job) {
+            return `
+                <div class="card job-card">
+                    <h3 style="margin-bottom: 0.5rem;">${job.title}</h3>
+                    <div style="color: var(--primary); margin-bottom: 1rem;">${job.company}</div>
+                    <div class="job-meta">
+                        <span>📍 ${job.location}</span>
+                        <span>💼 ${job.workType}</span>
+                    </div>
+                    <div style="margin-bottom: 1rem;"><span class="badge badge-green">${job.access}</span></div>
+                    <div class="job-footer">
+                        <span style="font-size: 0.85rem; color: var(--text-light);">${formatDate(job.date)}</span>
+                        <a href="#job-details-${job.id}" class="btn btn-primary btn-sm">View Job</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderJobDetails(jobId) {
+            const job = getDB('jobs').find(j => j.id === jobId);
+            const container = document.getElementById('job-details-container');
+            const user = getCurrentUser();
+            if(!job) { container.innerHTML = `<div class="empty-state">Job not found.</div>`; return; }
+
+            let actionBtnHTML = '';
+            if (!user) {
+                actionBtnHTML = `<a href="#login" class="btn btn-primary">Login to Apply</a>`;
+            } else if (user.type === 'Candidate') {
+                const apps = getDB('applications');
+                const hasApplied = apps.find(a => a.jobId === job.id && a.candidateId === user.id);
+                if (hasApplied) actionBtnHTML = `<button class="btn btn-outline" disabled>Already Applied</button>`;
+                else actionBtnHTML = `<button class="btn btn-primary" onclick="applyForJob('${job.id}')">Apply Now</button>`;
+            }
+
+            container.innerHTML = `
+                <div class="job-header">
+                    <h2>${job.title}</h2>
+                    <h3 style="color: var(--primary);">${job.company}</h3>
+                    <div style="margin: 1rem 0;">${actionBtnHTML}</div>
+                </div>
+                <div><p>${job.desc}</p></div>
+            `;
+        }
+
+        function loadCandidateDash() {
+            const user = getCurrentUser();
+            if(!user) return;
+            document.getElementById('cand-welcome').innerText = `Welcome, ${user.name}`;
+            const apps = getDB('applications').filter(a => a.candidateId === user.id);
+            document.getElementById('cand-stat-apps').innerText = apps.length;
+
+            const appsTable = document.getElementById('cand-apps-table');
+            const jobs = getDB('jobs');
+            if(apps.length === 0) {
+                appsTable.innerHTML = '<tr><td colspan="4" class="text-center empty-state">No applications submitted yet.</td></tr>';
+            } else {
+                appsTable.innerHTML = apps.map(app => {
+                    const job = jobs.find(j => j.id === app.jobId) || {};
+                    return `<tr><td>${job.title||'Job'}</td><td>${job.company||'-'}</td><td>${formatDate(app.date)}</td><td><span class="badge badge-blue">${app.status}</span></td></tr>`;
+                }).join('');
+            }
+        }
+
+        function applyForJob(jobId) {
+            const user = getCurrentUser();
+            if(!user || user.type !== 'Candidate') return;
+            const apps = getDB('applications');
+            apps.push({ id: 'app_' + generateId(), jobId, candidateId: user.id, date: new Date().toISOString(), status: 'Applied' });
+            setDB('applications', apps);
+            showToast('Application submitted!');
+            renderJobDetails(jobId);
+        }
+
+        function loadRecruiterDash() {
+            const user = getCurrentUser();
+            if(!user) return;
+            const jobs = getDB('jobs').filter(j => j.recruiterId === user.id);
+            document.getElementById('rec-stat-active').innerText = jobs.filter(j => j.status === 'Open').length;
+
+            const table = document.getElementById('rec-listings-table');
+            table.innerHTML = jobs.map(j => `
+                <tr><td>${j.title}</td><td>${j.location}</td><td><span class="badge badge-green">${j.status}</span></td><td>0</td><td><a href="#job-details-${j.id}" class="btn btn-sm btn-outline">View</a></td></tr>
+            `).join('');
+        }
+
+        function handlePostJob(e) {
+            e.preventDefault();
+            const user = getCurrentUser();
+            const newJob = {
+                id: 'j_' + generateId(), recruiterId: user.id,
+                title: document.getElementById('pj-title').value,
+                company: document.getElementById('pj-company').value,
+                location: document.getElementById('pj-location').value,
+                salary: document.getElementById('pj-salary').value,
+                workType: document.getElementById('pj-worktype').value,
+                access: document.getElementById('pj-access').value,
+                skills: document.getElementById('pj-skills').value,
+                desc: document.getElementById('pj-desc').value,
+                resp: document.getElementById('pj-resp').value,
+                date: new Date().toISOString(), status: 'Open'
+            };
+            const jobs = getDB('jobs');
+            jobs.push(newJob);
+            setDB('jobs', jobs);
+            showToast('Job published!');
+            document.getElementById('post-job-form').reset();
+            loadRecruiterDash();
+        }
+
+        function loadAdminDash() {
+            const users = getDB('users');
+            const jobs = getDB('jobs');
+            const apps = getDB('applications');
+            document.getElementById('admin-stat-users').innerText = users.length;
+            document.getElementById('admin-stat-jobs').innerText = jobs.length;
+            document.getElementById('admin-stat-apps').innerText = apps.length;
+
+            const uTable = document.getElementById('admin-users-table');
+            uTable.innerHTML = users.filter(u => u.type !== 'Admin').map(u => `
+                <tr><td>${u.name}</td><td>${u.email}</td><td><span class="badge badge-blue">${u.type}</span></td><td>-</td></tr>
+            `).join('');
+        }
+    </script>
 </body>
 </html>
