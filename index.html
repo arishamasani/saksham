@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saksham - Digital Employment Ecosystem for Specially-Abled Talent</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#16a34a',
+              600: '#15803d',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            },
+            accessible: {
+              blue: '#0284c7',
+              purple: '#7e22ce',
+              yellow: '#f59e0b',
+              dark: '#0f172a'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            dyslexic: ['OpenDyslexic', 'Comic Sans MS', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    /* Custom High Contrast Styles */
+    body.high-contrast {
+      background-color: #000000 !important;
+      color: #ffff00 !important;
+    }
+    body.high-contrast section,
+    body.high-contrast div,
+    body.high-contrast header,
+    body.high-contrast nav,
+    body.high-contrast footer,
+    body.high-contrast card,
+    body.high-contrast article {
+      background-color: #000000 !important;
+      color: #ffff00 !important;
+      border-color: #ffff00 !important;
+    }
+    body.high-contrast button,
+    body.high-contrast a {
+      color: #00ffff !important;
+      border-color: #00ffff !important;
+    }
+    body.high-contrast input,
+    body.high-contrast select,
+    body.high-contrast textarea {
+      background-color: #111111 !important;
+      color: #ffffff !important;
+      border-color: #ffffff !important;
+    }
+
+    /* Dyslexia Friendly Styling */
+    body.dyslexia-mode {
+      letter-spacing: 0.12em !important;
+      word-spacing: 0.25em !important;
+      line-height: 1.8 !important;
+    }
+
+    /* Highlight element on TTS focus */
+    .tts-reading {
+      outline: 4px solid #f59e0b !important;
+      background-color: rgba(245, 158, 11, 0.15) !important;
+      transition: all 0.2s ease-in-out;
+    }
+
+    /* Target focus indicator for strict accessibility */
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 4px solid #0284c7 !important;
+      outline-offset: 2px !important;
+    }
+  </style>
+</head>
+<body id="app-body" class="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col transition-all duration-200">
+
+  <!-- ACCESSIBILITY CONTROL TOP BAR / DRAWER -->
+  <div class="bg-slate-900 text-white px-4 py-2 border-b border-slate-700 sticky top-0 z-50 text-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+      <div class="flex items-center space-x-2 font-medium">
+        <i class="fa-solid fa-universal-access text-accessible-yellow text-lg" aria-hidden="true"></i>
+        <span>Accessibility Suite:</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Font Size Controls -->
+        <div class="flex items-center space-x-1 bg-slate-800 rounded px-2 py-1">
+          <span class="text-xs text-slate-400 mr-1">Text:</span>
+          <button onclick="changeFontSize(-1)" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 rounded text-xs font-bold" title="Decrease font size" aria-label="Decrease font size">A-</button>
+          <button onclick="resetFontSize()" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 rounded text-xs" title="Reset font size" aria-label="Reset font size">Reset</button>
+          <button onclick="changeFontSize(1)" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 rounded text-xs font-bold" title="Increase font size" aria-label="Increase font size">A+</button>
+        </div>
+
+        <!-- High Contrast Mode Toggle -->
+        <button onclick="toggleHighContrast()" class="flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-xs" aria-label="Toggle High Contrast Mode">
+          <i class="fa-solid fa-circle-half-stroke text-accessible-yellow" aria-hidden="true"></i>
+          <span>Contrast Toggle</span>
+        </button>
+
+        <!-- Dyslexia Font Toggle -->
+        <button onclick="toggleDyslexicFont()" class="flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-xs" aria-label="Toggle Dyslexia Friendly Spacing">
+          <i class="fa-solid fa-font" aria-hidden="true"></i>
+          <span>Dyslexia Mode</span>
+        </button>
+
+        <!-- Screen Reader / TTS Toggle -->
+        <button id="tts-btn" onclick="toggleTTS()" class="flex items-center gap-1.5 px-2.5 py-1 bg-accessible-blue hover:bg-blue-600 rounded text-xs font-semibold text-white" aria-label="Enable Screen Reader Helper">
+          <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+          <span id="tts-status">Screen Reader: Off</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN NAVIGATION HEADER -->
+  <header class="bg-white border-b border-slate-200 shadow-sm sticky top-10 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-20">
+        <!-- Brand Logo -->
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('main-portal')">
+          <div class="w-12 h-12 bg-emerald-600 rounded-xl flex items-center justify-center text-white shadow-md">
+            <i class="fa-solid fa-hands-holding-child text-2xl" aria-hidden="true"></i>
+          </div>
+          <div>
+            <span class="text-2xl font-extrabold tracking-tight text-slate-900 block leading-none">SAKSHAM</span>
+            <span class="text-xs font-semibold text-emerald-700 tracking-wide uppercase">Digital Employment Ecosystem</span>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="hidden md:flex space-x-1" aria-label="Main Navigation">
+          <button onclick="switchTab('main-portal')" id="nav-main-portal" class="nav-link px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <i class="fa-solid fa-house mr-1.5" aria-hidden="true"></i> Home
+          </button>
+          <button onclick="switchTab('jobs-portal')" id="nav-jobs-portal" class="nav-link px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 hover:text-emerald-600 hover:bg-slate-50">
+            <i class="fa-solid fa-wheelchair mr-1.5" aria-hidden="true"></i> Specially-Abled Jobs
+          </button>
+          <button onclick="switchTab('recruiter-portal')" id="nav-recruiter-portal" class="nav-link px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 hover:text-emerald-600 hover:bg-slate-50">
+            <i class="fa-solid fa-building-user mr-1.5" aria-hidden="true"></i> Recruiter Portal
+          </button>
+          <button onclick="switchTab('directory-portal')" id="nav-directory-portal" class="nav-link px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 hover:text-emerald-600 hover:bg-slate-50">
+            <i class="fa-solid fa-briefcase mr-1.5" aria-hidden="true"></i> Company Directory
+          </button>
+        </nav>
+
+        <!-- CTA Action -->
+        <div class="hidden lg:flex items-center space-x-3">
+          <button onclick="switchTab('jobs-portal')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-lg shadow-sm transition-all focus:ring-2 focus:ring-emerald-500">
+            Explore Openings
+          </button>
+        </div>
+
+        <!-- Mobile Menu Trigger -->
+        <div class="md:hidden">
+          <button onclick="toggleMobileMenu()" class="p-2 text-slate-600 hover:text-slate-900 focus:outline-none" aria-label="Toggle Menu">
+            <i class="fa-solid fa-bars text-2xl" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2">
+      <button onclick="switchTab('main-portal')" class="w-full text-left px-3 py-2 rounded-md font-medium text-slate-700 hover:bg-slate-100">Home</button>
+      <button onclick="switchTab('jobs-portal')" class="w-full text-left px-3 py-2 rounded-md font-medium text-slate-700 hover:bg-slate-100">Specially-Abled Jobs</button>
+      <button onclick="switchTab('recruiter-portal')" class="w-full text-left px-3 py-2 rounded-md font-medium text-slate-700 hover:bg-slate-100">Recruiter Portal</button>
+      <button onclick="switchTab('directory-portal')" class="w-full text-left px-3 py-2 rounded-md font-medium text-slate-700 hover:bg-slate-100">Company Directory</button>
+    </div>
+  </header>
+
+  <!-- APP CONTENT CONTAINER -->
+  <main class="flex-grow">
+
+    <!-- ================================================================= -->
+    <!-- 1. MAIN FRONT LANDING PAGE: BRIDGING THE GAP                      -->
+    <!-- ================================================================= -->
+    <div id="main-portal" class="tab-content block">
+      
+      <!-- HERO SECTION -->
+      <section class="relative bg-gradient-to-b from-emerald-900 via-emerald-800 to-slate-900 text-white overflow-hidden py-16 lg:py-24">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs sm:text-sm font-semibold">
+                <i class="fa-solid fa-hand-holding-heart text-amber-300"></i> Inclusive Opportunity Ecosystem
+              </div>
+              
+              <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                Bridging the Gap Among <span class="text-emerald-400 underline decoration-amber-400 decoration-4">Specially-Abled</span> Talent & Inclusive Job Recruiters
+              </h1>
+
+              <p class="text-slate-200 text-lg sm:text-xl max-w-2xl leading-relaxed">
+                <strong>Saksham</strong> is a revolutionary digital employment platform dedicated to eliminating accessibility barriers and promoting complete financial independence for persons with physical, sensory, and neurodivergent impairments.
+              </p>
+
+              <!-- Main Hero CTAs -->
+              <div class="flex flex-col sm:flex-row gap-4 pt-4 justify-center lg:justify-start">
+                <button onclick="switchTab('jobs-portal')" class="px-7 py-4 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-base rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 focus:ring-4 focus:ring-amber-300">
+                  <i class="fa-solid fa-magnifying-glass mr-2" aria-hidden="true"></i> Find Inclusive Jobs
+                </button>
+                <button onclick="switchTab('recruiter-portal')" class="px-7 py-4 bg-white/10 hover:bg-white/20 text-white border border-white/30 font-bold text-base rounded-xl backdrop-blur-sm transition-all focus:ring-4 focus:ring-white/40">
+                  <i class="fa-solid fa-briefcase-blank mr-2" aria-hidden="true"></i> Post Inclusive Positions
+                </button>
+              </div>
+
+              <!-- Accessibility Quick Notice -->
+              <div class="pt-6 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-slate-300">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-400"></i> WCAG AAA Compliant</span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-400"></i> Screen Reader Optimized</span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-400"></i> Assistive Tech Friendly</span>
+              </div>
+            </div>
+
+            <!-- Hero Feature Card Illustration -->
+            <div class="lg:col-span-5">
+              <div class="bg-slate-800/80 border border-slate-700/80 backdrop-blur-md rounded-2xl p-6 sm:p-8 shadow-2xl relative">
+                <div class="absolute -top-4 -right-4 bg-amber-400 text-slate-950 px-4 py-1.5 rounded-full font-bold text-xs uppercase shadow-md">
+                  Empowering 10,000+ Careers
+                </div>
+
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                  <i class="fa-solid fa-bridge text-emerald-400"></i> How Saksham Connects Us
+                </h2>
+
+                <div class="space-y-4 text-sm text-slate-300">
+                  <div class="p-3.5 bg-slate-900/60 rounded-xl border border-slate-700 flex items-start gap-3">
+                    <div class="p-2 bg-emerald-500/20 text-emerald-400 rounded-lg shrink-0">
+                      <i class="fa-solid fa-user-wheelchair text-lg"></i>
+                    </div>
+                    <div>
+                      <h3 class="font-bold text-white">For Specially-Abled Job Seekers</h3>
+                      <p class="text-xs text-slate-400 mt-0.5">Filter by screen-reader accessibility, ramp/wheelchair campus access, sign language interviews, and remote-first accommodation.</p>
+                    </div>
+                  </div>
+
+                  <div class="p-3.5 bg-slate-900/60 rounded-xl border border-slate-700 flex items-start gap-3">
+                    <div class="p-2 bg-amber-500/20 text-amber-400 rounded-lg shrink-0">
+                      <i class="fa-solid fa-building-circle-check text-lg"></i>
+                    </div>
+                    <div>
+                      <h3 class="font-bold text-white">For Progressive Recruiters</h3>
+                      <p class="text-xs text-slate-400 mt-0.5">Post openings with transparent workplace accommodation tags, access sensitized talent pools, and build inclusive teams.</p>
+                    </div>
+                  </div>
+
+                  <div class="p-3.5 bg-slate-900/60 rounded-xl border border-slate-700 flex items-start gap-3">
+                    <div class="p-2 bg-sky-500/20 text-sky-400 rounded-lg shrink-0">
+                      <i class="fa-solid fa-hands-asl-interpreting text-lg"></i>
+                    </div>
+                    <div>
+                      <h3 class="font-bold text-white">Zero-Barrier Interview Tech</h3>
+                      <p class="text-xs text-slate-400 mt-0.5">Integrated captioning, real-time live interpreter dispatch, and non-bias AI skill matching.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-6 text-center">
+                  <button onclick="switchTab('directory-portal')" class="text-emerald-400 hover:text-emerald-300 font-semibold text-xs inline-flex items-center gap-1">
+                    View Inclusive Hiring Companies <i class="fa-solid fa-arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- METRICS & IMPACT BANNER -->
+      <section class="bg-emerald-800 text-white py-8 border-t border-emerald-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+            <div class="p-4">
+              <div class="text-3xl sm:text-4xl font-extrabold text-amber-300">4,800+</div>
+              <div class="text-xs sm:text-sm font-medium text-emerald-100 mt-1">Hired Candidates</div>
+            </div>
+            <div class="p-4">
+              <div class="text-3xl sm:text-4xl font-extrabold text-amber-300">650+</div>
+              <div class="text-xs sm:text-sm font-medium text-emerald-100 mt-1">Verified Inclusive Companies</div>
+            </div>
+            <div class="p-4">
+              <div class="text-3xl sm:text-4xl font-extrabold text-amber-300">100%</div>
+              <div class="text-xs sm:text-sm font-medium text-emerald-100 mt-1">Barrier-Free Assurance</div>
+            </div>
+            <div class="p-4">
+              <div class="text-3xl sm:text-4xl font-extrabold text-amber-300">₹4.2L - ₹24L</div>
+              <div class="text-xs sm:text-sm font-medium text-emerald-100 mt-1">Equal Salary Ranges</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- THE CORE PROBLEM & SAKSHAM SOLUTION -->
+      <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-3xl mx-auto mb-12">
+            <h2 class="text-xs uppercase font-extrabold tracking-widest text-emerald-600 mb-2">Eliminating Barriers</h2>
+            <p class="text-3xl font-extrabold text-slate-900 sm:text-4xl">Why Saksham Makes The Difference</p>
+            <p class="mt-4 text-slate-600">Conventional hiring platforms often ignore accessibility specs. Saksham re-engineers job discovery so talent meets opportunity without friction.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Feature 1 -->
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-500 transition-all hover:shadow-lg">
+              <div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-xl flex items-center justify-center text-xl font-bold mb-5">
+                <i class="fa-solid fa-ear-listen"></i>
+              </div>
+              <h3 class="text-xl font-bold text-slate-900 mb-2">Assistive Tech Compatibility</h3>
+              <p class="text-slate-600 text-sm leading-relaxed">
+                Our entire portal is mapped to screen readers (NVDA, JAWS), features voice navigation support, high contrast engines, and low-cognitive load interfaces.
+              </p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-500 transition-all hover:shadow-lg">
+              <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-xl flex items-center justify-center text-xl font-bold mb-5">
+                <i class="fa-solid fa-hand-holding-dollar"></i>
+              </div>
+              <h3 class="text-xl font-bold text-slate-900 mb-2">Financial Independence</h3>
+              <p class="text-slate-600 text-sm leading-relaxed">
+                Focusing on skills over impairment. We connect candidate portfolios with high-growth remote, hybrid, and onsite careers across tech, operations, and creative fields.
+              </p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-500 transition-all hover:shadow-lg">
+              <div class="w-12 h-12 bg-sky-100 text-sky-700 rounded-xl flex items-center justify-center text-xl font-bold mb-5">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <h3 class="text-xl font-bold text-slate-900 mb-2">Recruiter Sensitization</h3>
+              <p class="text-slate-600 text-sm leading-relaxed">
+                Recruiters receive guidance on providing accommodation tools, structured non-discriminatory interviewing templates, and workstation setup checklists.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACCOMMODATION FILTERS PREVIEW -->
+      <section class="py-16 bg-slate-100 border-y border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900">Tailored Job Accommodation Categories</h2>
+              <p class="text-slate-600 text-sm mt-1">Browse opportunities categorized specifically by disability accommodation provisions.</p>
+            </div>
+            <button onclick="switchTab('jobs-portal')" class="text-emerald-700 hover:text-emerald-800 font-bold text-sm inline-flex items-center gap-1">
+              Browse All Categorized Jobs <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div onclick="switchTab('jobs-portal')" class="bg-white p-5 rounded-xl border border-slate-200 hover:border-emerald-600 cursor-pointer shadow-sm hover:shadow transition-all text-center">
+              <div class="w-10 h-10 mx-auto bg-purple-100 text-purple-700 rounded-full flex items-center justify-center mb-3">
+                <i class="fa-solid fa-eye-low-vision text-lg"></i>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm">Visual Impairment</h3>
+              <p class="text-xs text-slate-500 mt-1">Screen Reader / Audio Specs</p>
+            </div>
+
+            <div onclick="switchTab('jobs-portal')" class="bg-white p-5 rounded-xl border border-slate-200 hover:border-emerald-600 cursor-pointer shadow-sm hover:shadow transition-all text-center">
+              <div class="w-10 h-10 mx-auto bg-blue-100 text-blue-700 rounded-full flex items-center justify-center mb-3">
+                <i class="fa-solid fa-ear-deaf text-lg"></i>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm">Hearing Impairment</h3>
+              <p class="text-xs text-slate-500 mt-1">Live Captions & Sign Lang.</p>
+            </div>
+
+            <div onclick="switchTab('jobs-portal')" class="bg-white p-5 rounded-xl border border-slate-200 hover:border-emerald-600 cursor-pointer shadow-sm hover:shadow transition-all text-center">
+              <div class="w-10 h-10 mx-auto bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mb-3">
+                <i class="fa-solid fa-wheelchair text-lg"></i>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm">Locomotor / Physical</h3>
+              <p class="text-xs text-slate-500 mt-1">Ramps, Lifts & Ergonomics</p>
+            </div>
+
+            <div onclick="switchTab('jobs-portal')" class="bg-white p-5 rounded-xl border border-slate-200 hover:border-emerald-600 cursor-pointer shadow-sm hover:shadow transition-all text-center">
+              <div class="w-10 h-10 mx-auto bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mb-3">
+                <i class="fa-solid fa-brain text-lg"></i>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm">Neurodivergent</h3>
+              <p class="text-xs text-slate-500 mt-1">Quiet Workspaces & Flexibility</p>
+            </div>
+
+            <div onclick="switchTab('jobs-portal')" class="bg-white p-5 rounded-xl border border-slate-200 hover:border-emerald-600 cursor-pointer shadow-sm hover:shadow transition-all text-center">
+              <div class="w-10 h-10 mx-auto bg-rose-100 text-rose-700 rounded-full flex items-center justify-center mb-3">
+                <i class="fa-solid fa-house-laptop text-lg"></i>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm">Remote Assistive</h3>
+              <p class="text-xs text-slate-500 mt-1">100% Work-From-Home</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUCCESS STORIES / TESTIMONIALS -->
+      <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-12">
+            <h2 class="text-3xl font-bold text-slate-900">Voices of Saksham</h2>
+            <p class="text-slate-600 text-sm mt-2">Real impact created by bridging talent with compassionate recruiters.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Testimonial 1 -->
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center gap-4 mb-4">
+                <div class="w-12 h-12 bg-emerald-600 text-white font-bold rounded-full flex items-center justify-center text-lg">
+                  RP
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900">Rohan Patel</h3>
+                  <p class="text-xs text-slate-500">Accessibility QA Specialist (Visually Impaired)</p>
+                </div>
+              </div>
+              <p class="text-slate-700 text-sm italic">
+                "Finding a recruiter who understands screen reader setup used to be exhausting. Through Saksham, I got matched with a tech firm that provided NVDA software configuration on Day 1. It gave me financial independence."
+              </p>
+            </div>
+
+            <!-- Testimonial 2 -->
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center gap-4 mb-4">
+                <div class="w-12 h-12 bg-amber-600 text-white font-bold rounded-full flex items-center justify-center text-lg">
+                  SK
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900">Sunita K.</h3>
+                  <p class="text-xs text-slate-500">Head of People & Inclusion at TechCorp</p>
+                </div>
+              </div>
+              <p class="text-slate-700 text-sm italic">
+                "Saksham simplified our hiring diversity initiatives. The platform educated our recruiters on proper interview accommodations and helped us hire skilled developers with locomotor impairments."
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 2. SPECIALLY-ABLED JOBS PORTAL                                    -->
+    <!-- ================================================================= -->
+    <div id="jobs-portal" class="tab-content hidden py-10 bg-slate-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Header Banner -->
+        <div class="bg-slate-900 text-white p-8 rounded-2xl mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+          <div>
+            <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest">Candidate Job Search</span>
+            <h1 class="text-3xl font-extrabold mt-1">Accessible Job Listings Portal</h1>
+            <p class="text-slate-300 text-sm mt-1 max-w-xl">Search positions with verified accommodation features including screen reader support, accessible campuses, and remote flexibility.</p>
+          </div>
+          <button onclick="switchTab('recruiter-portal')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-sm shrink-0">
+            Are You Hiring? Post a Job
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          
+          <!-- FILTERS PANEL -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 h-fit space-y-6">
+            <h2 class="font-bold text-slate-900 text-base border-b pb-3 flex items-center justify-between">
+              <span><i class="fa-solid fa-filter text-emerald-600 mr-2"></i> Refine Search</span>
+              <button onclick="resetFilters()" class="text-xs text-emerald-600 hover:underline">Reset</button>
+            </h2>
+
+            <!-- Search Keyword -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">Search Role or Skill</label>
+              <div class="relative">
+                <input type="text" id="job-search-input" onkeyup="filterJobs()" placeholder="e.g. Developer, Designer, Accountant..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+              </div>
+            </div>
+
+            <!-- Disability Category Accommodation -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">Disability Accommodation Required</label>
+              <div class="space-y-2 text-xs">
+                <label class="flex items-center gap-2 text-slate-700 cursor-pointer">
+                  <input type="checkbox" value="Visual Impairment" onchange="filterJobs()" class="job-filter-check rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                  Screen Reader / Audio Ready
+                </label>
+                <label class="flex items-center gap-2 text-slate-700 cursor-pointer">
+                  <input type="checkbox" value="Hearing Impairment" onchange="filterJobs()" class="job-filter-check rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                  Live Captions / Sign Language
+                </label>
+                <label class="flex items-center gap-2 text-slate-700 cursor-pointer">
+                  <input type="checkbox" value="Locomotor" onchange="filterJobs()" class="job-filter-check rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                  Wheelchair / Ramp Access
+                </label>
+                <label class="flex items-center gap-2 text-slate-700 cursor-pointer">
+                  <input type="checkbox" value="Neurodivergent" onchange="filterJobs()" class="job-filter-check rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                  Neurodivergent Friendly Workspace
+                </label>
+              </div>
+            </div>
+
+            <!-- Job Type -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">Workplace Format</label>
+              <select id="work-type-filter" onchange="filterJobs()" class="w-full p-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="All">All Formats</option>
+                <option value="Remote">100% Remote</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="Onsite">Accessible Onsite Campus</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- JOB LISTINGS DISPLAY CONTAINER -->
+          <div class="lg:col-span-3 space-y-4" id="job-cards-container">
+            <!-- Dynamic jobs will render here via JS -->
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 3. RECRUITER PORTAL                                               -->
+    <!-- ================================================================= -->
+    <div id="recruiter-portal" class="tab-content hidden py-10 bg-slate-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="bg-emerald-900 text-white p-8 rounded-2xl mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <span class="text-xs font-bold text-amber-300 uppercase tracking-widest">Recruiter Hub</span>
+            <h1 class="text-3xl font-extrabold mt-1">Post Inclusive Job Positions</h1>
+            <p class="text-emerald-100 text-sm mt-1 max-w-xl">Reach qualified specially-abled candidates by transparently listing workplace accessibility accommodations.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs bg-emerald-800 border border-emerald-700 px-3 py-1.5 rounded-lg text-emerald-200">
+              <i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Recruiter Verified
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          <!-- POST A JOB FORM -->
+          <div class="lg:col-span-2 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+            <h2 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+              <i class="fa-solid fa-pen-to-square text-emerald-600"></i> Create Accessible Position Listing
+            </h2>
+
+            <form id="recruiter-post-form" onsubmit="handleJobPost(event)" class="space-y-6">
+              
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Company Name *</label>
+                  <input type="text" required id="form-company" placeholder="e.g. AbleTech Solutions" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Job Title *</label>
+                  <input type="text" required id="form-title" placeholder="e.g. Accessibility QA Tester" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Location / Format *</label>
+                  <select id="form-worktype" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                    <option value="Remote">Remote</option>
+                    <option value="Hybrid">Hybrid</option>
+                    <option value="Onsite">Onsite Accessible Campus</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">City / Region</label>
+                  <input type="text" id="form-location" placeholder="e.g. Bengaluru / Remote" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Salary Range (Annual)</label>
+                  <input type="text" id="form-salary" placeholder="e.g. ₹6,00,000 - ₹10,00,000" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+              </div>
+
+              <!-- Accessibility Accommodations Offered -->
+              <div class="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200">
+                <label class="block text-xs font-bold text-emerald-900 mb-2">Select Accommodations Offered for this Role *</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+                  <label class="flex items-center gap-2 cursor-pointer bg-white p-2 rounded border border-emerald-200">
+                    <input type="checkbox" id="acc-visual" value="Visual Impairment" class="accent-emerald-600">
+                    Screen Reader / Braille Support
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer bg-white p-2 rounded border border-emerald-200">
+                    <input type="checkbox" id="acc-hearing" value="Hearing Impairment" class="accent-emerald-600">
+                    Live Sign Interpreter / Captions
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer bg-white p-2 rounded border border-emerald-200">
+                    <input type="checkbox" id="acc-locomotor" value="Locomotor" class="accent-emerald-600">
+                    Wheelchair / Ramp Infrastructure
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer bg-white p-2 rounded border border-emerald-200">
+                    <input type="checkbox" id="acc-neuro" value="Neurodivergent" class="accent-emerald-600">
+                    Flexible / Low-Sensory Hours
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Job Description & Inclusive Requirements *</label>
+                <textarea required id="form-description" rows="4" placeholder="Describe key roles, skill sets, and assistive equipment supported..." class="w-full p-3 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+              </div>
+
+              <div class="flex justify-end gap-3">
+                <button type="reset" class="px-5 py-2.5 border border-slate-300 text-slate-700 font-semibold text-sm rounded-lg hover:bg-slate-100">Reset</button>
+                <button type="submit" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-lg shadow-md">Publish Job Listing</button>
+              </div>
+
+            </form>
+          </div>
+
+          <!-- RECRUITER GUIDANCE & STATS -->
+          <div class="space-y-6">
+            
+            <div class="bg-white p-6 rounded-2xl border border-slate-200">
+              <h3 class="font-bold text-slate-900 text-base mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-graduation-cap text-amber-500"></i> Recruiter Inclusion Guide
+              </h3>
+              <ul class="space-y-3 text-xs text-slate-600">
+                <li class="flex items-start gap-2">
+                  <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
+                  <span><strong>Accessible Resumes:</strong> Enable screen reader parseable PDF or TXT submission formats.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
+                  <span><strong>Interview Readiness:</strong> Offer candidates choice of chat, sign interpreter, or phone calls.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
+                  <span><strong>Workstation Support:</strong> State upfront if ergonomics or assistive software budgets are provided.</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Active Postings Counter Card -->
+            <div class="bg-gradient-to-br from-slate-900 to-emerald-950 text-white p-6 rounded-2xl">
+              <h3 class="font-bold text-sm text-emerald-400">Saksham Recruiter Metrics</h3>
+              <div class="mt-4 flex items-baseline gap-2">
+                <span class="text-4xl font-extrabold" id="active-postings-count">6</span>
+                <span class="text-xs text-slate-300">Active postings in candidate pool</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-2">Average candidate response time: <strong>24 Hours</strong></p>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 4. COMPANY DIRECTORY & JOB VIEW                                   -->
+    <!-- ================================================================= -->
+    <div id="directory-portal" class="tab-content hidden py-10 bg-slate-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="mb-8">
+          <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest">Inclusive Employers</span>
+          <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Verified Partner Companies</h1>
+          <p class="text-slate-600 text-sm mt-1">Organizations committed to accessibility standards and equal-wage employment.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- Company 1 -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 bg-blue-100 text-blue-700 font-bold rounded-xl flex items-center justify-center text-xl">
+                  AT
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900">AbleTech Systems</h3>
+                  <span class="text-xs text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">100% Accessible Office</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                Pioneering cloud solutions software company offering customized assistive workstations, braille printers, and full remote-work options.
+              </p>
+            </div>
+            <div class="border-t pt-4 flex justify-between items-center text-xs">
+              <span class="text-slate-500">Active Roles: <strong>3</strong></span>
+              <button onclick="switchTab('jobs-portal')" class="text-emerald-600 hover:text-emerald-700 font-bold">View Openings &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Company 2 -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-700 font-bold rounded-xl flex items-center justify-center text-xl">
+                  ID
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900">Inclusive Design Labs</h3>
+                  <span class="text-xs text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Sign Language Friendly</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                Design consultancy firm with in-house sign language interpreters, live-captioned all-hands meetings, and neurodivergent-friendly spaces.
+              </p>
+            </div>
+            <div class="border-t pt-4 flex justify-between items-center text-xs">
+              <span class="text-slate-500">Active Roles: <strong>2</strong></span>
+              <button onclick="switchTab('jobs-portal')" class="text-emerald-600 hover:text-emerald-700 font-bold">View Openings &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Company 3 -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 bg-purple-100 text-purple-700 font-bold rounded-xl flex items-center justify-center text-xl">
+                  HF
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900">Harmony Financial</h3>
+                  <span class="text-xs text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Ergonomic Campus</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                Global financial analytics hub with wide ramp structures, automated doors, motorized wheelchair fleets, and hybrid job schedules.
+              </p>
+            </div>
+            <div class="border-t pt-4 flex justify-between items-center text-xs">
+              <span class="text-slate-500">Active Roles: <strong>4</strong></span>
+              <button onclick="switchTab('jobs-portal')" class="text-emerald-600 hover:text-emerald-700 font-bold">View Openings &rarr;</button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- JOB DETAILS & APPLICATION MODAL -->
+  <div id="job-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative shadow-2xl border border-slate-200">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2 text-xl" aria-label="Close modal">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div id="modal-content">
+        <!-- Dynamic job detail payload injected here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-950 text-slate-400 py-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <div>
+          <div class="flex items-center space-x-2 text-white mb-3">
+            <i class="fa-solid fa-hands-holding-child text-emerald-400 text-xl"></i>
+            <span class="font-extrabold tracking-tight text-lg">SAKSHAM</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Eliminating accessibility barriers and empowering financial independence for persons with impairments across the global workforce.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-white text-xs uppercase font-extrabold tracking-wider mb-3">Quick Navigation</h4>
+          <ul class="space-y-2 text-xs">
+            <li><button onclick="switchTab('main-portal')" class="hover:text-emerald-400">Home Landing</button></li>
+            <li><button onclick="switchTab('jobs-portal')" class="hover:text-emerald-400">Find Jobs</button></li>
+            <li><button onclick="switchTab('recruiter-portal')" class="hover:text-emerald-400">Recruiter Portal</button></li>
+            <li><button onclick="switchTab('directory-portal')" class="hover:text-emerald-400">Inclusive Directory</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white text-xs uppercase font-extrabold tracking-wider mb-3">Accessibility Assurance</h4>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> WCAG 2.1 AAA Compliant</li>
+            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Screen Reader Compatible</li>
+            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Keyboard Accessible</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white text-xs uppercase font-extrabold tracking-wider mb-3">Support & Feedback</h4>
+          <p class="text-xs text-slate-400 mb-3">Have feedback or need alternative accessible formats?</p>
+          <a href="mailto:support@saksham-ecosystem.org" class="text-xs font-semibold text-emerald-400 hover:underline">support@saksham-ecosystem.org</a>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-800 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500">
+        <p>&copy; 2026 Saksham Digital Employment Ecosystem. All rights reserved.</p>
+        <p class="mt-2 sm:mt-0">Bridging talent & recruitment with equal opportunity.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // INITIAL SAMPLE DATA FOR JOBS
+    let sampleJobs = [
+      {
+        id: 1,
+        title: "Accessibility QA Analyst",
+        company: "AbleTech Solutions",
+        location: "Bengaluru (Remote)",
+        workType: "Remote",
+        salary: "₹7,50,000 - ₹11,00,000",
+        accommodations: ["Visual Impairment", "Locomotor"],
+        description: "Test digital web apps using NVDA, JAWS, and TalkBack. Ideal position for visually impaired professionals with screen reader expertise.",
+        posted: "2 days ago"
+      },
+      {
+        id: 2,
+        title: "Full Stack Software Developer",
+        company: "Inclusive Design Labs",
+        location: "Hyderabad (Hybrid)",
+        workType: "Hybrid",
+        salary: "₹12,00,000 - ₹18,00,000",
+        accommodations: ["Hearing Impairment", "Neurodivergent"],
+        description: "Develop web products with a focus on web standards. Live sign language interpreter provided for all team syncs.",
+        posted: "1 day ago"
+      },
+      {
+        id: 3,
+        title: "Customer Success Executive",
+        company: "Harmony Financial",
+        location: "Mumbai (Onsite)",
+        workType: "Onsite",
+        salary: "₹5,00,000 - ₹7,50,000",
+        accommodations: ["Locomotor"],
+        description: "Handle incoming customer queries. Onsite campus features step-free ramp access, wide elevators, and dedicated ergonomics.",
+        posted: "3 days ago"
+      },
+      {
+        id: 4,
+        title: "Content & Copywriter",
+        company: "Empower Media",
+        location: "New Delhi (Remote)",
+        workType: "Remote",
+        salary: "₹6,00,000 - ₹8,50,000",
+        accommodations: ["Visual Impairment", "Hearing Impairment", "Neurodivergent"],
+        description: "Craft accessible blogs, documentation, and web content. Flexible deadlines and quiet-time working blocks.",
+        posted: "Just now"
+      },
+      {
+        id: 5,
+        title: "Data Operations Associate",
+        company: "NexGen Analytics",
+        location: "Pune (Remote)",
+        workType: "Remote",
+        salary: "₹6,50,000 - ₹9,00,000",
+        accommodations: ["Neurodivergent", "Locomotor"],
+        description: "Structure and verify customer databases. Asynchronous communication culture with high emphasis on accuracy over speed.",
+        posted: "4 days ago"
+      }
+    ];
+
+    // CURRENT STATE
+    let currentFontSize = 16;
+    let ttsActive = false;
+    let speechSynth = window.speechSynthesis;
+
+    // INITIALIZE ON LOAD
+    window.onload = function() {
+      renderJobs(sampleJobs);
+      updatePostingsCount();
+      setupTTSListeners();
+    };
+
+    // TAB SWITCHING FUNCTION
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => {
+        el.classList.add('hidden');
+        el.classList.remove('block');
+      });
+      document.getElementById(tabId).classList.remove('hidden');
+      document.getElementById(tabId).classList.add('block');
+
+      // Update active nav button styling
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        btn.classList.remove('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
+        btn.classList.add('text-slate-600');
+      });
+
+      const activeBtn = document.getElementById('nav-' + tabId);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
+        activeBtn.classList.remove('text-slate-600');
+      }
+
+      // Close mobile menu if open
+      document.getElementById('mobile-menu').classList.add('hidden');
+
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // MOBILE MENU TOGGLE
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    // ACCESSIBILITY: FONT SIZING
+    function changeFontSize(delta) {
+      currentFontSize = Math.min(Math.max(14, currentFontSize + delta * 2), 24);
+      document.documentElement.style.fontSize = currentFontSize + 'px';
+    }
+
+    function resetFontSize() {
+      currentFontSize = 16;
+      document.documentElement.style.fontSize = '16px';
+    }
+
+    // ACCESSIBILITY: HIGH CONTRAST
+    function toggleHighContrast() {
+      document.body.classList.toggle('high-contrast');
+    }
+
+    // ACCESSIBILITY: DYSLEXIA FONT
+    function toggleDyslexicFont() {
+      document.body.classList.toggle('dyslexia-mode');
+    }
+
+    // ACCESSIBILITY: SCREEN READER / TTS ENGINE
+    function toggleTTS() {
+      ttsActive = !ttsActive;
+      const statusSpan = document.getElementById('tts-status');
+      const ttsBtn = document.getElementById('tts-btn');
+
+      if (ttsActive) {
+        statusSpan.innerText = "Screen Reader: ON";
+        ttsBtn.classList.remove('bg-accessible-blue');
+        ttsBtn.classList.add('bg-amber-500');
+        speakText("Saksham Screen Reader Helper Activated. Hover or click text to read out loud.");
+      } else {
+        statusSpan.innerText = "Screen Reader: Off";
+        ttsBtn.classList.remove('bg-amber-500');
+        ttsBtn.classList.add('bg-accessible-blue');
+        if (speechSynth) speechSynth.cancel();
+      }
+    }
+
+    function speakText(text) {
+      if (!speechSynth) return;
+      speechSynth.cancel(); // Stop ongoing speech
+      if (!text || text.trim() === '') return;
+      
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.0;
+      speechSynth.speak(utterance);
+    }
+
+    function setupTTSListeners() {
+      document.addEventListener('mouseover', function(e) {
+        if (!ttsActive) return;
+        const target = e.target.closest('h1, h2, h3, p, button, a, label, li');
+        if (target && !target.classList.contains('tts-reading')) {
+          document.querySelectorAll('.tts-reading').forEach(el => el.classList.remove('tts-reading'));
+          target.classList.add('tts-reading');
+          speakText(target.innerText);
+        }
+      });
+    }
+
+    // RENDER JOBS CARDS
+    function renderJobs(jobsList) {
+      const container = document.getElementById('job-cards-container');
+      container.innerHTML = '';
+
+      if (jobsList.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white p-12 text-center rounded-2xl border border-slate-200">
+            <i class="fa-solid fa-folder-open text-4xl text-slate-300 mb-3"></i>
+            <h3 class="text-lg font-bold text-slate-700">No positions matched your criteria</h3>
+            <p class="text-xs text-slate-500 mt-1">Try resetting your disability accommodation filters or keyword search.</p>
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold">Clear All Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      jobsList.forEach(job => {
+        const badgeHTML = job.accommodations.map(acc => {
+          let color = 'bg-slate-100 text-slate-700 border-slate-200';
+          if (acc === 'Visual Impairment') color = 'bg-purple-50 text-purple-700 border-purple-200';
+          if (acc === 'Hearing Impairment') color = 'bg-blue-50 text-blue-700 border-blue-200';
+          if (acc === 'Locomotor') color = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          if (acc === 'Neurodivergent') color = 'bg-amber-50 text-amber-700 border-amber-200';
+          return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border ${color}">${acc}</span>`;
+        }).join(' ');
+
+        const card = document.createElement('div');
+        card.className = "bg-white p-6 rounded-2xl border border-slate-200 hover:border-emerald-500 shadow-sm transition-all hover:shadow-md";
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-3">
+            <div>
+              <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">${job.workType}</span>
+              <h3 class="text-xl font-bold text-slate-900 mt-1">${job.title}</h3>
+              <p class="text-xs font-medium text-slate-500">${job.company} &bull; ${job.location}</p>
+            </div>
+            <div class="text-right sm:text-right">
+              <span class="text-sm font-extrabold text-slate-900 block">${job.salary}</span>
+              <span class="text-[11px] text-slate-400">Posted ${job.posted}</span>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-600 mb-4 line-clamp-2">${job.description}</p>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+            <div class="flex flex-wrap gap-1.5">
+              ${badgeHTML}
+            </div>
+            <button onclick="openJobModal(${job.id})" class="px-4 py-2 bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-all focus:ring-2 focus:ring-emerald-500">
+              View & Apply <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // FILTER JOBS LOGIC
+    function filterJobs() {
+      const searchVal = document.getElementById('job-search-input').value.toLowerCase();
+      const workTypeVal = document.getElementById('work-type-filter').value;
+      
+      const selectedAccs = Array.from(document.querySelectorAll('.job-filter-check:checked')).map(cb => cb.value);
+
+      const filtered = sampleJobs.filter(job => {
+        const matchesSearch = job.title.toLowerCase().includes(searchVal) || 
+                              job.company.toLowerCase().includes(searchVal) ||
+                              job.description.toLowerCase().includes(searchVal);
+
+        const matchesWorkType = (workTypeVal === 'All') || (job.workType === workTypeVal);
+
+        const matchesAcc = selectedAccs.length === 0 || selectedAccs.some(acc => job.accommodations.includes(acc));
+
+        return matchesSearch && matchesWorkType && matchesAcc;
+      });
+
+      renderJobs(filtered);
+    }
+
+    function resetFilters() {
+      document.getElementById('job-search-input').value = '';
+      document.getElementById('work-type-filter').value = 'All';
+      document.querySelectorAll('.job-filter-check').forEach(cb => cb.checked = false);
+      renderJobs(sampleJobs);
+    }
+
+    // RECRUITER POSTING HANDLER
+    function handleJobPost(e) {
+      e.preventDefault();
+      
+      const company = document.getElementById('form-company').value;
+      const title = document.getElementById('form-title').value;
+      const workType = document.getElementById('form-worktype').value;
+      const location = document.getElementById('form-location').value || workType;
+      const salary = document.getElementById('form-salary').value || "Competitive / Equal Pay";
+      const description = document.getElementById('form-description').value;
+
+      const accommodations = [];
+      if (document.getElementById('acc-visual').checked) accommodations.push('Visual Impairment');
+      if (document.getElementById('acc-hearing').checked) accommodations.push('Hearing Impairment');
+      if (document.getElementById('acc-locomotor').checked) accommodations.push('Locomotor');
+      if (document.getElementById('acc-neuro').checked) accommodations.push('Neurodivergent');
+
+      if (accommodations.length === 0) {
+        alert("Please select at least one accommodation feature for this position.");
+        return;
+      }
+
+      const newJob = {
+        id: sampleJobs.length + 1,
+        title,
+        company,
+        location,
+        workType,
+        salary,
+        accommodations,
+        description,
+        posted: "Just now"
+      };
+
+      sampleJobs.unshift(newJob);
+      renderJobs(sampleJobs);
+      updatePostingsCount();
+
+      document.getElementById('recruiter-post-form').reset();
+      alert("Position published successfully to Saksham's candidate pool!");
+      switchTab('jobs-portal');
+    }
+
+    function updatePostingsCount() {
+      const el = document.getElementById('active-postings-count');
+      if (el) el.innerText = sampleJobs.length;
+    }
+
+    // MODAL HANDLERS FOR JOB VIEW
+    function openJobModal(jobId) {
+      const job = sampleJobs.find(j => j.id === jobId);
+      if (!job) return;
+
+      const modalContent = document.getElementById('modal-content');
+      modalContent.innerHTML = `
+        <div class="space-y-4">
+          <div class="border-b pb-4">
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">${job.workType}</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-2">${job.title}</h2>
+            <p class="text-sm font-semibold text-slate-600">${job.company} &bull; ${job.location}</p>
+            <p class="text-xs text-emerald-700 font-bold mt-1">Salary: ${job.salary}</p>
+          </div>
+
+          <div>
+            <h4 class="text-xs uppercase font-extrabold text-slate-400 tracking-wider mb-2">Accessibility Accommodations Included</h4>
+            <div class="flex flex-wrap gap-2">
+              ${job.accommodations.map(a => `<span class="bg-slate-100 text-slate-800 text-xs font-bold px-3 py-1 rounded-lg border border-slate-200"><i class="fa-solid fa-universal-access text-emerald-600 mr-1.5"></i>${a}</span>`).join('')}
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs uppercase font-extrabold text-slate-400 tracking-wider mb-2">Position Description</h4>
+            <p class="text-sm text-slate-700 leading-relaxed">${job.description}</p>
+          </div>
+
+          <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200 text-xs text-emerald-900">
+            <h4 class="font-bold flex items-center gap-1.5 mb-1">
+              <i class="fa-solid fa-shield-heart text-emerald-600"></i> Saksham Zero-Barrier Guarantee
+            </h4>
+            <p>This recruiter guarantees accessible interview modes (Sign language interpreter, captioning, or audio format) upon request.</p>
+          </div>
+
+          <!-- Application Form Inside Modal -->
+          <div class="border-t pt-4">
+            <h4 class="text-sm font-bold text-slate-900 mb-3">Submit Accessible Application</h4>
+            <form onsubmit="handleApplySubmit(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Full Name</label>
+                <input type="text" required placeholder="Your full name" class="w-full p-2.5 border border-slate-300 rounded-lg">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Email / Phone Contact</label>
+                <input type="text" required placeholder="Your email address or phone" class="w-full p-2.5 border border-slate-300 rounded-lg">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Specify Interview Accommodation Needed (Optional)</label>
+                <input type="text" placeholder="e.g. Screen reader chat interview, Sign language interpreter..." class="w-full p-2.5 border border-slate-300 rounded-lg">
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg font-bold">Cancel</button>
+                <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow-sm">Submit Application</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('job-modal').classList.remove('hidden');
+      document.getElementById('job-modal').classList.add('flex');
+    }
+
+    function closeModal() {
+      document.getElementById('job-modal').classList.add('hidden');
+      document.getElementById('job-modal').classList.remove('flex');
+    }
+
+    function handleApplySubmit(e) {
+      e.preventDefault();
+      alert("Your application has been submitted to the recruiter with your accessibility specifications!");
+      closeModal();
+    }
+  </script>
+</body>
+</html>
