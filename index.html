@@ -1,1348 +1,699 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SAKSHAM | Empowering Abilities. Connecting Opportunities.</title>
-    <!-- SheetJS for Excel Support -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <style>
-        /* ==============================
-           CSS VARIABLES & RESET
-           ============================== */
-        :root {
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --secondary: #0f172a;
-            --background: #f8fafc;
-            --surface: #ffffff;
-            --text-main: #334155;
-            --text-light: #64748b;
-            --border: #e2e8f0;
-            --success: #10b981;
-            --error: #ef4444;
-            --warning: #f59e0b;
-            --excel: #16a34a;
-            --excel-hover: #15803d;
-            --gsheets: #0f9d58;
-            --gsheets-hover: #0b8043;
-            --radius: 8px;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            --transition: all 0.3s ease;
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAKSHAM — Talent has no barriers</title>
+<meta name="description" content="Prototype of an inclusive job portal connecting persons with disabilities with accessible employers.">
+<style>
+/* ========== 1. Design tokens and display preferences ========== */
+:root{--bg:#fbfaf7;--card:#fff;--ink:#0e0e0e;--mut:#55534e;--line:#e4e1da;--edge:#85817a;--soft:#f3f1ec;--ok:#14603f;--bad:#a4161a;--btn:#0e0e0e;--btnink:#fff;--shadow:0 18px 50px -24px rgba(20,18,12,.25);--fs:1;
+--font:"Gilroy","Avenir Next",Avenir,"Century Gothic",Futura,"Segoe UI",system-ui,sans-serif}
+html{font-size:calc(100% * var(--fs));scroll-behavior:smooth}
+html.hc{--bg:#000;--card:#000;--ink:#fff;--mut:#fff;--line:#fff;--edge:#fff;--soft:#000;--ok:#7dffb6;--bad:#ffb3b3;--btn:#ffea00;--btnink:#000;--shadow:none}
+html.dys{--font:"OpenDyslexic","Atkinson Hyperlegible","Comic Sans MS","Comic Neue",Verdana,sans-serif}
+html.dys body{letter-spacing:.04em;word-spacing:.14em;line-height:1.8}
+html.dys h1,html.dys h2,html.dys h3{letter-spacing:.01em;line-height:1.3}
+html.ul a{text-decoration:underline}
+html.still{scroll-behavior:auto}
+html.still *,html.still *:before,html.still *:after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-        }
+/* ========== 2. Base ========== */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;overflow-wrap:break-word}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;margin:0 0 .5em;font-weight:600}
+h1{font-size:clamp(2rem,5vw,3.2rem)}h2{font-size:clamp(1.6rem,3.5vw,2.5rem)}h3{font-size:1.15rem}
+p{margin:0 0 1em}a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid #1557ff;outline-offset:3px}html.hc :focus-visible{outline-color:#00e5ff}
+[tabindex="-1"]:focus{outline:none}
+.wrap{width:min(1180px,100% - 2.5rem);margin-inline:auto}
+.mut{color:var(--mut)}.small{font-size:.875rem}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:1rem;top:-5rem;background:var(--btn);color:var(--btnink);padding:.7rem 1rem;border-radius:10px;z-index:50}.skip:focus{top:.5rem}
+svg.i{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.2em}
 
-        body {
-            background-color: var(--background);
-            color: var(--text-main);
-            line-height: 1.6;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
+/* ========== 3. Components ========== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.75rem;padding:.6rem 1.25rem;border-radius:14px;border:1.5px solid var(--btn);background:var(--btn);color:var(--btnink);font:inherit;font-weight:600;cursor:pointer;text-decoration:none!important;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--edge)}
+.btn.sm{min-height:2.25rem;padding:.3rem .8rem;font-size:.875rem;border-radius:10px}
+.btn[aria-pressed="true"]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:1.5rem;box-shadow:var(--shadow)}
+.grid{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.between{justify-content:space-between}
+.stack>*+*{margin-top:1.25rem}
+.tag{display:inline-block;border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:.15rem .7rem;font-size:.8125rem}
+.mark{width:2.8rem;height:2.8rem;border-radius:14px;background:var(--btn);color:var(--btnink);display:grid;place-items:center;font-weight:700;flex:none}
+.note{border:1px dashed var(--edge);border-radius:14px;padding:.8rem 1rem;background:var(--soft);font-size:.9rem}
+.meter{height:.5rem;border-radius:9px;background:var(--line);overflow:hidden;border:1px solid var(--line)}.meter i{display:block;height:100%;background:var(--ok)}
+details summary{cursor:pointer;font-weight:600;min-height:2rem}
+ul.plain{list-style:none;margin:0;padding:0}
 
-        /* ==============================
-           TYPOGRAPHY & UTILITIES
-           ============================== */
-        h1, h2, h3, h4 { color: var(--secondary); margin-bottom: 1rem; }
-        a { color: var(--primary); text-decoration: none; transition: var(--transition); }
-        a:hover { color: var(--primary-hover); }
-        .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
-        .text-center { text-align: center; }
-        .mt-2 { margin-top: 2rem; }
-        .mb-2 { margin-bottom: 2rem; }
-        .flex { display: flex; }
-        .items-center { align-items: center; }
-        .justify-between { justify-content: space-between; }
-        .gap-1 { gap: 0.5rem; }
-        .gap-2 { gap: 1rem; }
-        .flex-wrap { flex-wrap: wrap; }
+/* ========== 4. Forms ========== */
+.form{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}.full{grid-column:1/-1}
+.f{display:flex;flex-direction:column;gap:.3rem}label,legend{font-weight:600;font-size:.9rem}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--edge);border-radius:12px;padding:.65rem .8rem;width:100%;min-height:2.75rem}
+textarea{resize:vertical;min-height:6rem}
+input[type=checkbox],input[type=radio]{width:1.25rem;height:1.25rem;min-height:0;accent-color:var(--btn);flex:none;margin:.2rem 0 0}
+input[type=range]{padding:0;border:0}
+fieldset{border:1px solid var(--line);border-radius:16px;padding:1rem;margin:0;min-width:0}
+.checks{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem}.chk{display:flex;gap:.5rem;align-items:flex-start;font-weight:400;cursor:pointer}
+[aria-invalid="true"]{border-color:var(--bad);border-width:2.5px}
+.err{color:var(--bad);font-size:.875rem;font-weight:600}.errsum{border:2px solid var(--bad);border-radius:14px;padding:.8rem 1rem}
 
-        /* Grid Utilities */
-        .grid { display: grid; gap: 2rem; }
-        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); }
+/* ========== 5. Header, footer, dialog, toast ========== */
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:1rem;min-height:4.75rem;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:.55rem;font-weight:700;font-size:1.3rem;letter-spacing:.04em;text-decoration:none!important}
+.logo img{width:auto;height:2rem}html.hc .logo img{filter:invert(1)}
+nav.main{display:flex;gap:1.6rem;margin-left:auto;align-items:center}nav.main a:not(.btn){text-decoration:none;font-weight:500;padding:.4rem 0;border-bottom:2px solid transparent}
+html.ul nav.main a{text-decoration:underline}
+nav.main a[aria-current]{border-color:var(--ink)}
+.menu{display:none}
+footer{border-top:1px solid var(--line);margin-top:5rem;padding:3rem 0 2rem}
+footer h2{font-size:1rem;letter-spacing:0}footer li{margin:.4rem 0}
+dialog{border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);width:min(34rem,calc(100% - 2rem));padding:1.5rem}dialog::backdrop{background:rgba(0,0,0,.55)}
+#toast{position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%);background:var(--btn);color:var(--btnink);padding:.7rem 1.2rem;border-radius:12px;z-index:40;width:max-content;max-width:calc(100% - 2rem)}#toast:empty{display:none}
 
-        /* Buttons */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            padding: 0.75rem 1.5rem;
-            border-radius: var(--radius);
-            font-weight: 600;
-            cursor: pointer;
-            border: none;
-            text-align: center;
-            transition: var(--transition);
-            font-size: 1rem;
-        }
-        .btn-primary { background-color: var(--primary); color: white; }
-        .btn-primary:hover { background-color: var(--primary-hover); }
-        .btn-excel { background-color: var(--excel); color: white; }
-        .btn-excel:hover { background-color: var(--excel-hover); }
-        .btn-gsheets { background-color: var(--gsheets); color: white; }
-        .btn-gsheets:hover { background-color: var(--gsheets-hover); }
-        .btn-outline { background-color: transparent; border: 2px solid var(--primary); color: var(--primary); }
-        .btn-outline:hover { background-color: var(--primary); color: white; }
-        .btn-outline-excel { background-color: transparent; border: 2px solid var(--excel); color: var(--excel); }
-        .btn-outline-excel:hover { background-color: var(--excel); color: white; }
-        .btn-outline-gsheets { background-color: transparent; border: 2px solid var(--gsheets); color: var(--gsheets); }
-        .btn-outline-gsheets:hover { background-color: var(--gsheets); color: white; }
-        .btn-danger { background-color: var(--error); color: white; }
-        .btn-danger:hover { background-color: #dc2626; }
-        .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.875rem; }
+/* ========== 6. Home ========== */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:2rem;padding:3.5rem 0 2rem}
+.hero h1{font-size:clamp(2.7rem,7vw,5.4rem);font-weight:300;line-height:1.02;letter-spacing:-.04em;margin-bottom:.35em}.hero h1 b{font-weight:700}
+.tagline{text-transform:uppercase;letter-spacing:.18em;font-size:.8rem;font-weight:700}
+.search{display:grid;grid-template-columns:1fr 1fr auto;gap:.8rem;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:.9rem;box-shadow:0 30px 60px -28px rgba(20,18,12,.3);margin:2rem 0 1.5rem;position:relative;z-index:2;width:112%}
+.field{border:1px solid var(--edge);border-radius:18px;padding:.55rem .9rem;display:flex;gap:.7rem;align-items:center}
+.field div{flex:1;min-width:0}.field label{font-weight:400;color:var(--mut);font-size:.8rem}
+.field input,.field select{border:0;padding:0;min-height:1.8rem;background:var(--card)}
+.field:focus-within{outline:3px solid #1557ff}
+.search .btn{width:4.4rem;border-radius:18px;font-size:1.2rem}
+.art{position:relative;text-align:center}.art svg{width:100%;height:auto;max-height:34rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);margin:2rem 0}
+.stats div{padding:1.5rem;text-align:center}.stats strong{display:block;font-size:clamp(2.2rem,5vw,3.5rem);font-weight:400;line-height:1.1}
+.entry{display:flex;flex-direction:column;gap:.8rem;padding:2rem}.entry.dark{background:var(--btn);color:var(--btnink)}
+.entry.dark .btn{background:var(--btnink);color:var(--btn);border-color:var(--btnink);align-self:flex-start}.entry:not(.dark) .btn{align-self:flex-start}
+section.block{padding:3.5rem 0 0}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0}ol.steps li{counter-increment:s}ol.steps li:before{content:"0" counter(s);font-size:2.5rem;font-weight:300;display:block}
 
-        /* Badges */
-        .badge {
-            padding: 0.25rem 0.75rem;
-            border-radius: 9999px;
-            font-size: 0.875rem;
-            font-weight: 500;
-            display: inline-block;
-        }
-        .badge-blue { background: #dbeafe; color: #1e40af; }
-        .badge-green { background: #d1fae5; color: #065f46; }
-        .badge-yellow { background: #fef3c7; color: #92400e; }
-        .badge-red { background: #fee2e2; color: #991b1b; }
-        .badge-gray { background: #f1f5f9; color: #475569; }
+/* ========== 7. Dashboards, chat, room, resume ========== */
+.dash{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:2rem;padding-top:2rem}
+.side{align-self:start;position:sticky;top:6rem}
+.side a{display:flex;gap:.6rem;align-items:center;padding:.6rem .8rem;border-radius:12px;text-decoration:none;margin-bottom:.2rem;white-space:nowrap}
+.side a[aria-current]{background:var(--btn);color:var(--btnink)}
+.chat{height:22rem;overflow:auto;border:1px solid var(--line);border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:.6rem;background:var(--soft)}
+.msg{max-width:85%;padding:.6rem .9rem;border-radius:16px;background:var(--card);border:1px solid var(--line);align-self:flex-start;white-space:pre-line}
+.msg.me{align-self:flex-end;border:2px solid var(--ink)}.msg small{display:block;color:var(--mut)}
+.video{aspect-ratio:16/9;border:2px dashed var(--edge);border-radius:18px;display:grid;place-items:center;text-align:center;padding:1rem;background:var(--soft);position:relative;overflow:hidden}
+.video video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.captions{background:#000;color:#fff;border-radius:14px;padding:1rem;font-size:1.3rem;min-height:4.5rem;border:1px solid #fff}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;align-items:start}
+.resume{background:#fff;color:#111;border:1px solid #ddd;border-radius:6px;padding:2.2rem;box-shadow:var(--shadow)}
+.resume h2{font-size:1.9rem;margin:0}.resume h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.14em;border-bottom:1px solid #111;padding-bottom:.25rem;margin:1.4rem 0 .6rem}
+.resume p,.resume li{white-space:pre-line;margin:0 0 .35rem}.resume ul{margin:0;padding-left:1.1rem}
 
-        /* ==============================
-           LAYOUT COMPONENTS
-           ============================== */
-        header {
-            background-color: var(--surface);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-        .navbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            height: 70px;
-        }
-        .logo { font-size: 1.5rem; font-weight: 700; color: var(--primary); letter-spacing: 1px; }
-        .nav-links { display: flex; gap: 1.5rem; align-items: center; }
-        .nav-links a { color: var(--text-main); font-weight: 500; }
-        .nav-links a:hover { color: var(--primary); }
-        .mobile-menu-btn { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--secondary); }
-        
-        /* Main Content & Views */
-        main { flex-grow: 1; padding: 2rem 0; }
-        .view { display: none; animation: fadeIn 0.4s ease; }
-        .view.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+/* ========== 8. Responsive ========== */
+@media (max-width:940px){
+ .hero{grid-template-columns:1fr;padding-top:2rem}.search{width:100%}.art{max-width:30rem;margin:auto}
+ .dash{grid-template-columns:minmax(0,1fr)}.side{position:static;display:flex;flex-wrap:wrap;gap:.3rem}.side a{border:1px solid var(--line);margin:0;font-size:.875rem}
+ .split{grid-template-columns:minmax(0,1fr)}
+ .menu{display:inline-flex;margin-left:auto}nav.main{display:none;width:100%;flex-direction:column;align-items:stretch;gap:.4rem;padding-bottom:1rem}nav.main.open{display:flex}
+}
+@media (max-width:620px){
+ .search,.form{grid-template-columns:minmax(0,1fr)}.search .btn{width:100%}.stats{grid-template-columns:1fr 1fr}.card{padding:1.15rem}header.top{position:static}
+}
 
-        /* Cards */
-        .card {
-            background: var(--surface);
-            border-radius: var(--radius);
-            padding: 1.5rem;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border);
-        }
-
-        /* Integration Toolbars */
-        .excel-bar {
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            padding: 1rem 1.5rem;
-            border-radius: var(--radius);
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-        
-        .gsheets-bar {
-            background: #e6f4ea;
-            border: 1px solid #a8dab5;
-            padding: 1rem 1.5rem;
-            border-radius: var(--radius);
-            margin-bottom: 1.5rem;
-        }
-
-        /* Modal Popup */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(15, 23, 42, 0.6); z-index: 1000;
-            display: none; align-items: center; justify-content: center; padding: 1rem;
-        }
-        .modal-overlay.active { display: flex; }
-        .modal-body {
-            background: white; border-radius: var(--radius); max-width: 650px; width: 100%;
-            max-height: 90vh; overflow-y: auto; padding: 2rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
-        }
-        pre { background: #1e293b; color: #f8fafc; padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; }
-
-        /* Tables */
-        .table-responsive { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: var(--surface); }
-        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
-        th { background: #f1f5f9; font-weight: 600; color: var(--secondary); }
-        tr:hover { background: #f8fafc; }
-
-        /* Forms */
-        .form-group { margin-bottom: 1.25rem; }
-        .form-label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--secondary); }
-        .form-control {
-            width: 100%; padding: 0.75rem;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            font-size: 1rem; transition: var(--transition);
-        }
-        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
-        .auth-card { max-width: 450px; margin: 4rem auto; }
-
-        /* Hero */
-        .hero { padding: 4rem 0; display: flex; align-items: center; gap: 3rem; }
-        .hero-text { flex: 1; }
-        .hero-text h1 { font-size: 3rem; line-height: 1.2; color: var(--secondary); margin-bottom: 1.5rem; }
-        .hero-text p { font-size: 1.2rem; color: var(--text-light); margin-bottom: 2rem; }
-        .hero-visual { flex: 1; display: flex; justify-content: center; }
-        .hero-shape {
-            width: 300px; height: 300px; background: linear-gradient(135deg, var(--primary), #60a5fa);
-            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 20px 25px -5px rgba(37,99,235,0.3);
-        }
-        
-        /* Stats */
-        .stats-section { background: var(--secondary); color: white; padding: 3rem 0; margin: 3rem 0; border-radius: var(--radius); }
-        .stat-card { text-align: center; }
-        .stat-card h3 { color: white; font-size: 2.5rem; margin-bottom: 0.5rem; }
-        
-        /* Job Cards */
-        .job-card { border-left: 4px solid var(--primary); transition: transform 0.2s; display: flex; flex-direction: column; }
-        .job-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
-        .job-meta { display: flex; gap: 1rem; font-size: 0.9rem; color: var(--text-light); margin-bottom: 1rem; flex-wrap: wrap; }
-        .job-footer { margin-top: auto; padding-top: 1rem; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); }
-        
-        /* Dashboards */
-        .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;}
-        .dashboard-tabs { display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; overflow-x: auto;}
-        .tab-btn { background: none; border: none; padding: 0.5rem 1rem; font-weight: 600; color: var(--text-light); cursor: pointer; border-radius: var(--radius); }
-        .tab-btn.active { background: var(--primary); color: white; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-        
-        .dash-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
-        .dash-stat-card { background: var(--surface); padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); }
-        .dash-stat-card h4 { color: var(--text-light); margin-bottom: 0.5rem; font-size: 1rem; }
-        .dash-stat-card p { font-size: 2rem; font-weight: 700; color: var(--secondary); margin: 0; }
-
-        /* Toast Notifications */
-        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
-        .toast {
-            min-width: 270px; padding: 1rem; border-radius: var(--radius); background: white;
-            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border-left: 5px solid var(--primary);
-            animation: slideIn 0.3s ease forwards;
-        }
-        .toast.success { border-left-color: var(--success); }
-        .toast.error { border-left-color: var(--error); }
-        .toast.info { border-left-color: var(--primary); }
-        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-
-        /* Footer */
-        footer { background: var(--secondary); color: white; padding: 3rem 0 1rem; margin-top: auto; }
-        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-bottom: 2rem; }
-        .footer-grid h4 { color: white; }
-        .footer-links a { display: block; color: #cbd5e1; margin-bottom: 0.5rem; }
-        .footer-links a:hover { color: white; }
-        .disclaimer { border-top: 1px solid #334155; padding-top: 1rem; text-align: center; color: #94a3b8; font-size: 0.875rem; }
-
-        /* Empty State */
-        .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-light); background: #f1f5f9; border-radius: var(--radius); }
-
-        @media (max-width: 768px) {
-            .hero { flex-direction: column; text-align: center; padding: 2rem 0; }
-            .hero-text h1 { font-size: 2.2rem; }
-            .nav-links { display: none; position: absolute; top: 70px; left: 0; right: 0; background: var(--surface); flex-direction: column; padding: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-            .nav-links.show { display: flex; }
-            .mobile-menu-btn { display: block; }
-        }
-    </style>
+/* ========== 9. Print: resume only ========== */
+@media print{
+ header,footer,.side,.noprint,#toast,.skip{display:none!important}
+ body{background:#fff}.wrap{width:100%}.dash,.split{display:block}.resume{border:0;box-shadow:none;padding:0}@page{margin:16mm}
+}
+</style>
 </head>
 <body>
-
-    <!-- Toast Notifications -->
-    <div id="toast-container"></div>
-
-    <!-- Hidden Inputs -->
-    <input type="file" id="excel-job-file-input" accept=".xlsx, .xls, .csv" style="display: none;" onchange="handleExcelJobImport(event)">
-    <input type="file" id="excel-user-file-input" accept=".xlsx, .xls, .csv" style="display: none;" onchange="handleExcelUserImport(event)">
-
-    <!-- Google Sheets Setup Modal -->
-    <div id="gsheets-modal" class="modal-overlay">
-        <div class="modal-body">
-            <div class="flex justify-between items-center mb-2">
-                <h3>Google Sheets API / Apps Script Setup</h3>
-                <button onclick="closeGSheetsModal()" class="btn btn-sm btn-outline">&times; Close</button>
-            </div>
-            <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 1rem;">
-                To connect Saksham to your live Google Spreadsheet in real-time, follow these 3 simple steps:
-            </p>
-            <ol style="padding-left: 1.2rem; font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.8;">
-                <li>Create a Google Sheet and go to <strong>Extensions &gt; Apps Script</strong>.</li>
-                <li>Paste the code snippet below into Apps Script and click <strong>Deploy &gt; New deployment</strong>.</li>
-                <li>Set access to <strong>"Anyone"</strong> and paste your Web App URL into Saksham below.</li>
-            </ol>
-            
-            <h4>Google Apps Script Code Snippet:</h4>
-            <pre><code>function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  var data = JSON.parse(e.postData.contents);
-  
-  if (data.action === "syncAll") {
-    sheet.clear();
-    sheet.appendRow(["ID", "Title/Name", "Type/Company", "Status", "Date"]);
-    data.payload.forEach(function(row) {
-      sheet.appendRow([row.id, row.title || row.name, row.company || row.type, row.status, row.date]);
-    });
-  }
-  return ContentService.createTextOutput(JSON.stringify({"result": "success"})).setMimeType(ContentService.MimeType.JSON);
-}</code></pre>
-
-            <div class="form-group mt-2">
-                <label class="form-label">Google Apps Script Web App Endpoint URL</label>
-                <input type="text" id="gsheets-endpoint-input" class="form-control" placeholder="https://script.google.com/macros/s/.../exec">
-            </div>
-            <div class="flex gap-1 justify-between">
-                <button onclick="saveGSheetsConfig()" class="btn btn-gsheets">Save Configuration</button>
-                <button onclick="testGoogleSheetsSync()" class="btn btn-outline-gsheets">Test Sync Now</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Header & Navigation -->
-    <header>
-        <div class="container navbar">
-            <a href="#home" class="logo">SAKSHAM</a>
-            <button class="mobile-menu-btn" onclick="toggleMenu()">☰</button>
-            <nav class="nav-links" id="nav-links">
-                <a href="#home">Home</a>
-                <a href="#jobs">Find Jobs</a>
-                <a href="#home" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'}); return false;">About</a>
-                <div id="auth-nav-section" style="display:flex; gap:1.5rem; align-items:center;"></div>
-            </nav>
-        </div>
-    </header>
-
-    <main id="app-content" class="container">
-        
-        <!-- VIEW: HOME -->
-        <section id="view-home" class="view active">
-            <div class="hero">
-                <div class="hero-text">
-                    <h1>Empowering Abilities.<br>Connecting Opportunities.</h1>
-                    <p>Saksham is a digital employment ecosystem bridging the gap between specially-abled individuals and inclusive job recruiters. We eliminate accessibility barriers to promote financial independence.</p>
-                    <div style="display: flex; gap: 1rem; justify-content: center;">
-                        <a href="#jobs" class="btn btn-primary">Find Jobs</a>
-                        <a href="#signup" class="btn btn-outline guest-only">Join Saksham</a>
-                    </div>
-                </div>
-                <div class="hero-visual">
-                    <div class="hero-shape">
-                        <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <div id="about" class="mt-2 mb-2 text-center">
-                <h2>Breaking Barriers to Employment</h2>
-                <p style="max-width: 800px; margin: 0 auto; color: var(--text-light);">
-                    People with disabilities often face limited access to suitable employment, physical/digital accessibility barriers, and difficulty finding inclusive employers. Saksham solves this by providing a centralized, accessible platform tailored for specially-abled candidates.
-                </p>
-            </div>
-
-            <div class="mt-2 mb-2">
-                <h2 class="text-center">How Saksham Works</h2>
-                <div class="grid grid-3 mt-2">
-                    <div class="card text-center">
-                        <div style="font-size: 2.5rem; color: var(--primary); font-weight: 700; margin-bottom: 1rem;">01</div>
-                        <h3>Create Your Profile</h3>
-                        <p class="text-light">Candidates create their profile highlighting skills and accessibility needs.</p>
-                    </div>
-                    <div class="card text-center">
-                        <div style="font-size: 2.5rem; color: var(--primary); font-weight: 700; margin-bottom: 1rem;">02</div>
-                        <h3>Discover Opportunities</h3>
-                        <p class="text-light">Explore jobs tailored for accessibility requirements.</p>
-                    </div>
-                    <div class="card text-center">
-                        <div style="font-size: 2.5rem; color: var(--primary); font-weight: 700; margin-bottom: 1rem;">03</div>
-                        <h3>Connect & Grow</h3>
-                        <p class="text-light">Recruiters connect with suitable candidates directly.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="stats-section">
-                <div class="container grid grid-3">
-                    <div class="stat-card">
-                        <h3 id="stat-jobs">50+</h3>
-                        <p>Opportunities</p>
-                    </div>
-                    <div class="stat-card">
-                        <h3 id="stat-cands">250+</h3>
-                        <p>Candidates</p>
-                    </div>
-                    <div class="stat-card">
-                        <h3 id="stat-recs">100+</h3>
-                        <p>Recruiters</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="mt-2">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <h2>Featured Opportunities</h2>
-                    <a href="#jobs" class="btn btn-outline btn-sm">View All Jobs</a>
-                </div>
-                <div class="grid grid-3 mt-2" id="home-featured-jobs"></div>
-            </div>
-        </section>
-
-        <!-- VIEW: LOGIN -->
-        <section id="view-login" class="view">
-            <div class="card auth-card">
-                <h2 class="text-center">Welcome Back</h2>
-                <form id="login-form" onsubmit="handleLogin(event)">
-                    <div class="form-group">
-                        <label class="form-label" for="login-email">Gmail / Email</label>
-                        <input type="email" id="login-email" class="form-control" required placeholder="demo@gmail.com">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="login-password">Password</label>
-                        <input type="password" id="login-password" class="form-control" required placeholder="••••••••">
-                    </div>
-                    <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
-                </form>
-                <div class="mt-2" style="background: #f1f5f9; padding: 1rem; border-radius: var(--radius); font-size: 0.85rem;">
-                    <strong>Demo Credentials:</strong><br>
-                    Admin: admin@saksham.demo / admin123<br>
-                    Candidate: candidate@saksham.demo / candidate123<br>
-                    Recruiter: recruiter@saksham.demo / recruiter123
-                </div>
-            </div>
-        </section>
-
-        <!-- VIEW: SIGNUP -->
-        <section id="view-signup" class="view">
-            <div class="card auth-card">
-                <h2 class="text-center">Join Saksham</h2>
-                <form id="signup-form" onsubmit="handleSignup(event)">
-                    <div class="form-group">
-                        <label class="form-label">Full Name</label>
-                        <input type="text" id="signup-name" class="form-control" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Gmail / Email</label>
-                        <input type="email" id="signup-email" class="form-control" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Password</label>
-                        <input type="password" id="signup-password" class="form-control" required minlength="6">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Confirm Password</label>
-                        <input type="password" id="signup-confirm" class="form-control" required minlength="6">
-                    </div>
-                    <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
-                </form>
-            </div>
-        </section>
-
-        <!-- VIEW: PENDING -->
-        <section id="view-pending" class="view">
-            <div class="card" style="max-width: 600px; margin: 4rem auto; text-align: center;">
-                <h2>Account Pending Approval</h2>
-                <p class="mt-2 mb-2 text-light">Your account is created and awaiting Admin role assignment.</p>
-                <button onclick="logout()" class="btn btn-outline">Logout</button>
-            </div>
-        </section>
-
-        <!-- VIEW: JOBS -->
-        <section id="view-jobs" class="view">
-            <div class="dashboard-header">
-                <h2>Find Opportunities</h2>
-            </div>
-            
-            <div class="card mb-2">
-                <form id="job-search-form" style="display: flex; gap: 1rem; flex-wrap: wrap;" onsubmit="event.preventDefault(); renderJobsList();">
-                    <input type="text" id="search-keyword" class="form-control" placeholder="Job title, company..." style="flex: 1; min-width: 250px;">
-                    <select id="search-worktype" class="form-control" style="width: auto;">
-                        <option value="">All Work Types</option>
-                        <option value="Remote">Remote</option>
-                        <option value="On-site">On-site</option>
-                        <option value="Hybrid">Hybrid</option>
-                    </select>
-                    <button type="submit" class="btn btn-primary">Search</button>
-                </form>
-            </div>
-
-            <div class="grid grid-3" id="public-jobs-container"></div>
-        </section>
-
-        <!-- VIEW: JOB DETAILS -->
-        <section id="view-job-details" class="view">
-            <a href="#jobs" class="btn btn-outline btn-sm mb-2">&larr; Back to Jobs</a>
-            <div class="card" id="job-details-container"></div>
-        </section>
-
-        <!-- VIEW: CANDIDATE DASHBOARD -->
-        <section id="view-candidate" class="view">
-            <div class="dashboard-header">
-                <h2 id="cand-welcome">Welcome, Candidate</h2>
-                <a href="#jobs" class="btn btn-primary">Find New Jobs</a>
-            </div>
-
-            <div class="dashboard-tabs">
-                <button class="tab-btn active" onclick="switchTab('cand', 'dash')">Dashboard</button>
-                <button class="tab-btn" onclick="switchTab('cand', 'saved')">Saved Jobs</button>
-                <button class="tab-btn" onclick="switchTab('cand', 'apps')">My Applications</button>
-            </div>
-
-            <div id="cand-dash" class="tab-content active">
-                <div class="dash-stats-grid">
-                    <div class="dash-stat-card">
-                        <h4>Applications Submitted</h4>
-                        <p id="cand-stat-apps">0</p>
-                    </div>
-                    <div class="dash-stat-card">
-                        <h4>Saved Jobs</h4>
-                        <p id="cand-stat-saved">0</p>
-                    </div>
-                </div>
-                <h3>Recommended for you</h3>
-                <div class="grid grid-3 mt-2" id="cand-recom-jobs"></div>
-            </div>
-
-            <div id="cand-saved" class="tab-content">
-                <h3>Saved Jobs</h3>
-                <div class="grid grid-3 mt-2" id="cand-saved-jobs-list"></div>
-            </div>
-
-            <div id="cand-apps" class="tab-content">
-                <div class="flex justify-between items-center mb-2 flex-wrap gap-1">
-                    <h3>My Applications</h3>
-                    <button class="btn btn-excel btn-sm" onclick="exportCandidateAppsToExcel()">📊 Export My Applications (.xlsx)</button>
-                </div>
-                <div class="table-responsive mt-2">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Job Title</th>
-                                <th>Company</th>
-                                <th>Date Applied</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="cand-apps-table"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- VIEW: RECRUITER DASHBOARD -->
-        <section id="view-recruiter" class="view">
-            <div class="dashboard-header">
-                <h2 id="rec-welcome">Recruiter Dashboard</h2>
-                <div class="flex gap-1 flex-wrap">
-                    <button class="btn btn-gsheets btn-sm" onclick="openGSheetsModal()">💚 Google Sheets Setup</button>
-                    <button class="btn btn-excel btn-sm" onclick="triggerJobExcelUpload()">📊 Bulk Import (.xlsx)</button>
-                    <button class="btn btn-primary" onclick="switchTab('rec', 'post')">Post a Job</button>
-                </div>
-            </div>
-
-            <div class="gsheets-bar flex justify-between items-center flex-wrap gap-1">
-                <div>
-                    <strong>Google Sheets Status:</strong> <span id="rec-gsheets-status" class="badge badge-yellow">Not Configured</span>
-                </div>
-                <button class="btn btn-outline-gsheets btn-sm" onclick="syncDataToGoogleSheets('recruiter')">🔄 Push Listings to Google Sheet</button>
-            </div>
-
-            <div class="dashboard-tabs">
-                <button class="tab-btn active" onclick="switchTab('rec', 'dash')">Overview</button>
-                <button class="tab-btn" onclick="switchTab('rec', 'listings')">My Listings</button>
-                <button class="tab-btn" onclick="switchTab('rec', 'apps')">Applications Received</button>
-                <button class="tab-btn" onclick="switchTab('rec', 'post')">Post Job</button>
-            </div>
-
-            <div id="rec-dash" class="tab-content active">
-                <div class="dash-stats-grid">
-                    <div class="dash-stat-card">
-                        <h4>Active Listings</h4>
-                        <p id="rec-stat-active">0</p>
-                    </div>
-                    <div class="dash-stat-card">
-                        <h4>Total Applications</h4>
-                        <p id="rec-stat-apps">0</p>
-                    </div>
-                </div>
-            </div>
-
-            <div id="rec-listings" class="tab-content">
-                <div class="table-responsive mt-2">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Job Title</th>
-                                <th>Location</th>
-                                <th>Status</th>
-                                <th>Apps</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="rec-listings-table"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div id="rec-apps" class="tab-content">
-                <div class="table-responsive mt-2">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Candidate Name</th>
-                                <th>Email</th>
-                                <th>Job Applied For</th>
-                                <th>Date</th>
-                                <th>Status</th>
-                                <th>Update</th>
-                            </tr>
-                        </thead>
-                        <tbody id="rec-apps-table"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div id="rec-post" class="tab-content">
-                <div class="card">
-                    <h3>Create New Job Listing</h3>
-                    <form id="post-job-form" onsubmit="handlePostJob(event)" class="mt-2">
-                        <div class="grid grid-2">
-                            <div class="form-group">
-                                <label class="form-label">Job Title</label>
-                                <input type="text" id="pj-title" class="form-control" required>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Company Name</label>
-                                <input type="text" id="pj-company" class="form-control" required>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Location</label>
-                                <input type="text" id="pj-location" class="form-control" required>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Salary/Compensation</label>
-                                <input type="text" id="pj-salary" class="form-control" placeholder="e.g. $50,000 / year" required>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Work Type</label>
-                                <select id="pj-worktype" class="form-control" required>
-                                    <option value="On-site">On-site</option>
-                                    <option value="Remote">Remote</option>
-                                    <option value="Hybrid">Hybrid</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Accessibility Support</label>
-                                <select id="pj-access" class="form-control" required>
-                                    <option value="Wheelchair Accessible">Wheelchair Accessible</option>
-                                    <option value="Screen Reader Compatible">Screen Reader Compatible</option>
-                                    <option value="Flexible Working Hours">Flexible Working Hours</option>
-                                    <option value="Sign Language Support">Sign Language Support</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="form-group mt-2">
-                            <label class="form-label">Required Skills</label>
-                            <input type="text" id="pj-skills" class="form-control" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Job Description</label>
-                            <textarea id="pj-desc" class="form-control" rows="3" required></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Responsibilities</label>
-                            <textarea id="pj-resp" class="form-control" rows="2" required></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary mt-2">Publish Job</button>
-                    </form>
-                </div>
-            </div>
-        </section>
-
-        <!-- VIEW: ADMIN DASHBOARD -->
-        <section id="view-admin" class="view">
-            <div class="dashboard-header">
-                <h2>Admin Dashboard</h2>
-                <div class="flex gap-1 flex-wrap">
-                    <button class="btn btn-gsheets btn-sm" onclick="openGSheetsModal()">💚 Google Sheets API Setup</button>
-                    <button class="btn btn-excel btn-sm" onclick="exportAllAdminDataToExcel()">📊 Export Workbook (.xlsx)</button>
-                </div>
-            </div>
-
-            <div class="gsheets-bar flex justify-between items-center flex-wrap gap-1">
-                <div>
-                    <strong>Google Sheets Live Cloud Sync:</strong> Push all users, jobs & applications directly to Google Sheets.
-                </div>
-                <div class="flex gap-1">
-                    <button class="btn btn-gsheets btn-sm" onclick="syncDataToGoogleSheets('admin')">🔄 Sync Database to Google Sheets</button>
-                </div>
-            </div>
-
-            <div class="dashboard-tabs">
-                <button class="tab-btn active" onclick="switchTab('admin', 'dash')">Overview</button>
-                <button class="tab-btn" onclick="switchTab('admin', 'users')">Manage Users</button>
-                <button class="tab-btn" onclick="switchTab('admin', 'jobs')">Manage Jobs</button>
-                <button class="tab-btn" onclick="switchTab('admin', 'apps')">Platform Applications</button>
-            </div>
-
-            <div id="admin-dash" class="tab-content active">
-                <div class="dash-stats-grid">
-                    <div class="dash-stat-card">
-                        <h4>Total Users</h4>
-                        <p id="admin-stat-users">0</p>
-                    </div>
-                    <div class="dash-stat-card">
-                        <h4>Pending Users</h4>
-                        <p id="admin-stat-pending" style="color: var(--warning);">0</p>
-                    </div>
-                    <div class="dash-stat-card">
-                        <h4>Total Jobs</h4>
-                        <p id="admin-stat-jobs">0</p>
-                    </div>
-                    <div class="dash-stat-card">
-                        <h4>Total Applications</h4>
-                        <p id="admin-stat-apps">0</p>
-                    </div>
-                </div>
-            </div>
-
-            <div id="admin-users" class="tab-content">
-                <div class="table-responsive mt-2">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Current Role</th>
-                                <th>Update Role</th>
-                            </tr>
-                        </thead>
-                        <tbody id="admin-users-table"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div id="admin-jobs" class="tab-content">
-                <div class="table-responsive mt-2">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Title</th>
-                                <th>Company</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="admin-jobs-table"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div id="admin-apps" class="tab-content">
-                <div class="table-responsive mt-2">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Candidate Email</th>
-                                <th>Job ID</th>
-                                <th>Date</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="admin-apps-table"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <footer>
-        <div class="container text-center">
-            <p>&copy; 2026 Saksham Platform Prototype. Built with HTML, CSS, Vanilla JS & Google Sheets API.</p>
-        </div>
-    </footer>
-
-    <!-- ==============================
-         JAVASCRIPT LOGIC
-         ============================== -->
-    <script>
-        // ==========================================
-        // 1. DATA INITIALIZATION
-        // ==========================================
-        function initDB() {
-            if (!localStorage.getItem('users')) {
-                const demoUsers = [
-                    { id: 'u1', name: 'System Admin', email: 'admin@saksham.demo', password: 'admin123', type: 'Admin', savedJobs: [] },
-                    { id: 'u2', name: 'Demo Candidate', email: 'candidate@saksham.demo', password: 'candidate123', type: 'Candidate', savedJobs: [] },
-                    { id: 'u3', name: 'Demo Recruiter', email: 'recruiter@saksham.demo', password: 'recruiter123', type: 'Recruiter', savedJobs: [] },
-                    { id: 'u4', name: 'New User', email: 'pending@saksham.demo', password: 'password', type: 'Pending', savedJobs: [] }
-                ];
-                localStorage.setItem('users', JSON.stringify(demoUsers));
-            }
-
-            if (!localStorage.getItem('jobs')) {
-                const demoJobs = [
-                    {
-                        id: 'j1', recruiterId: 'u3',
-                        title: 'Accessible Customer Support Associate', company: 'InclusiveWorks', location: 'New York, NY',
-                        workType: 'Remote', salary: '$40,000 - $50,000 / year',
-                        skills: 'Communication, Empathy, CRM', access: 'Screen Reader Compatible',
-                        desc: 'Remote customer support role. Software tested for screen reader compatibility.',
-                        resp: 'Handle inquiries, troubleshoot issues.', date: new Date().toISOString(), status: 'Open'
-                    },
-                    {
-                        id: 'j2', recruiterId: 'u3',
-                        title: 'Junior Data Entry Specialist', company: 'EnableTech', location: 'Austin, TX',
-                        workType: 'Hybrid', salary: '$35,000 / year',
-                        skills: 'Typing, Excel, Data', access: 'Wheelchair Accessible',
-                        desc: 'Austin office is 100% wheelchair accessible with ergonomic desks.',
-                        resp: 'Data entry, verification.', date: new Date().toISOString(), status: 'Open'
-                    }
-                ];
-                localStorage.setItem('jobs', JSON.stringify(demoJobs));
-            }
-
-            if (!localStorage.getItem('applications')) {
-                localStorage.setItem('applications', JSON.stringify([]));
-            }
-        }
-        initDB();
-
-        const getDB = (key) => JSON.parse(localStorage.getItem(key)) || [];
-        const setDB = (key, data) => localStorage.setItem(key, JSON.stringify(data));
-        const getCurrentUser = () => JSON.parse(localStorage.getItem('currentUser'));
-
-        // ==========================================
-        // 2. GOOGLE SHEETS API INTEGRATION MODULE
-        // ==========================================
-        function openGSheetsModal() {
-            const endpoint = localStorage.getItem('gsheets_endpoint') || '';
-            document.getElementById('gsheets-endpoint-input').value = endpoint;
-            document.getElementById('gsheets-modal').classList.add('active');
-        }
-
-        function closeGSheetsModal() {
-            document.getElementById('gsheets-modal').classList.remove('active');
-        }
-
-        function saveGSheetsConfig() {
-            const endpoint = document.getElementById('gsheets-endpoint-input').value.trim();
-            if(!endpoint) {
-                showToast('Please enter a valid Google Apps Script Web App URL.', 'error');
-                return;
-            }
-            localStorage.setItem('gsheets_endpoint', endpoint);
-            showToast('Google Sheets Endpoint configured successfully!', 'success');
-            updateGSheetsUIStatus();
-            closeGSheetsModal();
-        }
-
-        function updateGSheetsUIStatus() {
-            const endpoint = localStorage.getItem('gsheets_endpoint');
-            const badge = document.getElementById('rec-gsheets-status');
-            if(badge) {
-                if(endpoint) {
-                    badge.className = 'badge badge-green';
-                    badge.innerText = 'Connected to Google Sheets';
-                } else {
-                    badge.className = 'badge badge-yellow';
-                    badge.innerText = 'Not Configured';
-                }
-            }
-        }
-
-        async function syncDataToGoogleSheets(role) {
-            const endpoint = localStorage.getItem('gsheets_endpoint');
-            if(!endpoint) {
-                showToast('Google Sheets Web App URL not configured. Opening Setup...', 'info');
-                openGSheetsModal();
-                return;
-            }
-
-            const jobs = getDB('jobs');
-            const users = getDB('users');
-
-            let payloadData = [];
-            if(role === 'recruiter') {
-                const user = getCurrentUser();
-                payloadData = jobs.filter(j => j.recruiterId === user.id);
-            } else {
-                payloadData = [...jobs, ...users];
-            }
-
-            showToast('Syncing with Google Sheets...', 'info');
-
-            try {
-                // Send POST request to Google Apps Script Web App Endpoint
-                const response = await fetch(endpoint, {
-                    method: 'POST',
-                    mode: 'no-cors', // Google Apps Script Web App standard mode
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        action: 'syncAll',
-                        payload: payloadData
-                    })
-                });
-
-                showToast('Successfully synced data to Google Sheets!', 'success');
-            } catch (err) {
-                console.error(err);
-                showToast('Failed to connect to Google Sheets Web App Endpoint.', 'error');
-            }
-        }
-
-        function testGoogleSheetsSync() {
-            syncDataToGoogleSheets('admin');
-        }
-
-        // ==========================================
-        // 3. EXCEL FILE SUPPORT (SheetJS)
-        // ==========================================
-        function exportToExcelFile(dataArray, filename, sheetName = 'Sheet1') {
-            if (!dataArray || dataArray.length === 0) {
-                showToast('No data available to export.', 'error');
-                return;
-            }
-            const worksheet = XLSX.utils.json_to_sheet(dataArray);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
-            XLSX.writeFile(workbook, filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`);
-            showToast(`Exported ${filename} successfully!`, 'success');
-        }
-
-        function triggerJobExcelUpload() {
-            document.getElementById('excel-job-file-input').click();
-        }
-
-        function handleExcelJobImport(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const user = getCurrentUser();
-            const recruiterId = user ? user.id : 'u3';
-
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                try {
-                    const data = new Uint8Array(evt.target.result);
-                    const workbook = XLSX.read(data, { type: 'array' });
-                    const sheetName = workbook.SheetNames[0];
-                    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
-
-                    const jobs = getDB('jobs');
-                    let added = 0;
-                    rows.forEach(row => {
-                        const title = row['Title'] || row['title'];
-                        const company = row['Company'] || row['company'];
-                        if (title && company) {
-                            jobs.push({
-                                id: 'j_' + generateId(),
-                                recruiterId: recruiterId,
-                                title: String(title), company: String(company),
-                                location: String(row['Location'] || 'Remote'),
-                                salary: String(row['Salary'] || 'Competitive'),
-                                workType: String(row['WorkType'] || 'Remote'),
-                                access: String(row['Accessibility'] || 'Screen Reader Compatible'),
-                                skills: String(row['Skills'] || 'General'),
-                                desc: String(row['Description'] || 'Imported listing.'),
-                                resp: String(row['Responsibilities'] || 'Standard duties.'),
-                                date: new Date().toISOString(), status: 'Open'
-                            });
-                            added++;
-                        }
-                    });
-                    if(added > 0) {
-                        setDB('jobs', jobs);
-                        showToast(`Imported ${added} jobs from Excel file!`);
-                        handleRoute();
-                    }
-                } catch(err) {
-                    showToast('Invalid Excel file format.', 'error');
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        }
-
-        function exportCandidateAppsToExcel() {
-            const user = getCurrentUser();
-            const apps = getDB('applications').filter(a => a.candidateId === user.id);
-            const jobs = getDB('jobs');
-            const data = apps.map(a => {
-                const j = jobs.find(job => job.id === a.jobId) || {};
-                return { JobTitle: j.title || 'N/A', Company: j.company || 'N/A', Date: formatDate(a.date), Status: a.status };
-            });
-            exportToExcelFile(data, 'My_Applications.xlsx', 'Applications');
-        }
-
-        function exportAllAdminDataToExcel() {
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(getDB('users')), 'Users');
-            XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(getDB('jobs')), 'Jobs');
-            XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(getDB('applications')), 'Applications');
-            XLSX.writeFile(workbook, 'Saksham_Database.xlsx');
-            showToast('Exported complete database to Excel workbook!');
-        }
-
-        // ==========================================
-        // 4. ROUTING & UI
-        // ==========================================
-        function toggleMenu() { document.getElementById('nav-links').classList.toggle('show'); }
-
-        function updateNavbar() {
-            const user = getCurrentUser();
-            const authNav = document.getElementById('auth-nav-section');
-            document.querySelectorAll('.guest-only').forEach(el => el.style.display = user ? 'none' : 'inline-block');
-
-            if (!user) {
-                authNav.innerHTML = `
-                    <a href="#login" class="btn btn-outline btn-sm">Login</a>
-                    <a href="#signup" class="btn btn-primary btn-sm">Sign Up</a>
-                `;
-            } else {
-                let dashLink = '#home';
-                if (user.type === 'Candidate') dashLink = '#candidate-dashboard';
-                if (user.type === 'Recruiter') dashLink = '#recruiter-dashboard';
-                if (user.type === 'Admin') dashLink = '#admin-dashboard';
-                if (user.type === 'Pending') dashLink = '#pending';
-
-                authNav.innerHTML = `
-                    <a href="${dashLink}" class="badge badge-blue" style="text-decoration:none;">${user.type} Dashboard</a>
-                    <button onclick="logout()" class="btn btn-outline btn-sm">Logout</button>
-                `;
-            }
-        }
-
-        function handleRoute() {
-            let hash = window.location.hash.substring(1) || 'home';
-            let route = hash;
-            let param = null;
-            if(hash.startsWith('job-details-')) {
-                route = 'job-details';
-                param = hash.split('-').slice(2).join('-');
-            }
-
-            const user = getCurrentUser();
-            const protectedRoutes = {
-                'candidate-dashboard': 'Candidate',
-                'recruiter-dashboard': 'Recruiter',
-                'admin-dashboard': 'Admin',
-                'pending': 'Pending'
-            };
-
-            if (protectedRoutes[route]) {
-                if (!user) {
-                    showToast('Please login to access this page.', 'error');
-                    window.location.hash = 'login';
-                    return;
-                }
-                if (user.type !== protectedRoutes[route] && user.type !== 'Admin') {
-                    showToast('Access denied.', 'error');
-                    window.location.hash = 'home';
-                    return;
-                }
-            }
-
-            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-            document.getElementById('nav-links').classList.remove('show');
-
-            let viewId = `view-${route}`;
-            if (route === 'candidate-dashboard') viewId = 'view-candidate';
-            if (route === 'recruiter-dashboard') viewId = 'view-recruiter';
-            if (route === 'admin-dashboard') viewId = 'view-admin';
-            
-            const viewEl = document.getElementById(viewId);
-            if(viewEl) {
-                viewEl.classList.add('active');
-                window.scrollTo(0, 0);
-            } else {
-                document.getElementById('view-home').classList.add('active');
-            }
-
-            if (route === 'home') loadHomeData();
-            if (route === 'jobs') renderJobsList();
-            if (route === 'job-details') renderJobDetails(param);
-            if (route === 'candidate-dashboard') loadCandidateDash();
-            if (route === 'recruiter-dashboard') loadRecruiterDash();
-            if (route === 'admin-dashboard') loadAdminDash();
-
-            updateNavbar();
-            updateGSheetsUIStatus();
-        }
-
-        window.addEventListener('hashchange', handleRoute);
-        window.addEventListener('load', handleRoute);
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            toast.innerText = message;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        function switchTab(role, tabName) {
-            document.querySelectorAll(`#view-${role === 'cand' ? 'candidate' : role} .tab-content`).forEach(t => t.classList.remove('active'));
-            document.querySelectorAll(`#view-${role === 'cand' ? 'candidate' : role} .tab-btn`).forEach(b => b.classList.remove('active'));
-            document.getElementById(`${role}-${tabName}`).classList.add('active');
-            event.currentTarget.classList.add('active');
-        }
-
-        function formatDate(isoStr) {
-            if (!isoStr) return 'N/A';
-            return new Date(isoStr).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-        }
-
-        function generateId() { return Math.random().toString(36).substr(2, 9); }
-
-        // ==========================================
-        // 5. AUTHENTICATION
-        // ==========================================
-        function handleLogin(e) {
-            e.preventDefault();
-            const email = document.getElementById('login-email').value.trim();
-            const pass = document.getElementById('login-password').value;
-            const users = getDB('users');
-            const user = users.find(u => u.email === email && u.password === pass);
-
-            if (user) {
-                localStorage.setItem('currentUser', JSON.stringify(user));
-                showToast(`Welcome back, ${user.name}!`);
-                if (user.type === 'Admin') window.location.hash = 'admin-dashboard';
-                else if (user.type === 'Recruiter') window.location.hash = 'recruiter-dashboard';
-                else if (user.type === 'Candidate') window.location.hash = 'candidate-dashboard';
-                else window.location.hash = 'pending';
-            } else {
-                showToast('Invalid credentials.', 'error');
-            }
-        }
-
-        function handleSignup(e) {
-            e.preventDefault();
-            const name = document.getElementById('signup-name').value.trim();
-            const email = document.getElementById('signup-email').value.trim();
-            const pass = document.getElementById('signup-password').value;
-            const confirm = document.getElementById('signup-confirm').value;
-
-            if (pass !== confirm) {
-                showToast('Passwords do not match.', 'error');
-                return;
-            }
-
-            const users = getDB('users');
-            if (users.find(u => u.email === email)) {
-                showToast('Email already in use.', 'error');
-                return;
-            }
-
-            const newUser = { id: 'u_' + generateId(), name, email, password: pass, type: 'Pending', savedJobs: [] };
-            users.push(newUser);
-            setDB('users', users);
-            localStorage.setItem('currentUser', JSON.stringify(newUser));
-            showToast('Account created!');
-            window.location.hash = 'pending';
-        }
-
-        function logout() {
-            localStorage.removeItem('currentUser');
-            showToast('Logged out.');
-            window.location.hash = 'home';
-        }
-
-        // ==========================================
-        // 6. PUBLIC & DASHBOARD RENDERERS
-        // ==========================================
-        function loadHomeData() {
-            const jobs = getDB('jobs');
-            const featured = jobs.filter(j => j.status === 'Open').slice(0, 3);
-            const container = document.getElementById('home-featured-jobs');
-            if(featured.length === 0) {
-                container.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">No jobs available.</div>`;
-            } else {
-                container.innerHTML = featured.map(j => buildJobCard(j)).join('');
-            }
-
-            const users = getDB('users');
-            document.getElementById('stat-jobs').innerText = jobs.length + '+';
-            document.getElementById('stat-cands').innerText = users.filter(u => u.type==='Candidate').length + '+';
-            document.getElementById('stat-recs').innerText = users.filter(u => u.type==='Recruiter').length + '+';
-        }
-
-        function renderJobsList() {
-            const jobs = getDB('jobs');
-            const keyword = document.getElementById('search-keyword')?.value.toLowerCase() || '';
-            const type = document.getElementById('search-worktype')?.value || '';
-
-            const filtered = jobs.filter(j => {
-                if (j.status !== 'Open') return false;
-                const matchKey = j.title.toLowerCase().includes(keyword) || j.company.toLowerCase().includes(keyword);
-                const matchType = type ? j.workType === type : true;
-                return matchKey && matchType;
-            });
-
-            const container = document.getElementById('public-jobs-container');
-            if(filtered.length === 0) {
-                container.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">No matching jobs found.</div>`;
-            } else {
-                container.innerHTML = filtered.map(j => buildJobCard(j)).join('');
-            }
-        }
-
-        function buildJobCard(job) {
-            return `
-                <div class="card job-card">
-                    <h3 style="margin-bottom: 0.5rem;">${job.title}</h3>
-                    <div style="color: var(--primary); margin-bottom: 1rem;">${job.company}</div>
-                    <div class="job-meta">
-                        <span>📍 ${job.location}</span>
-                        <span>💼 ${job.workType}</span>
-                    </div>
-                    <div style="margin-bottom: 1rem;"><span class="badge badge-green">${job.access}</span></div>
-                    <div class="job-footer">
-                        <span style="font-size: 0.85rem; color: var(--text-light);">${formatDate(job.date)}</span>
-                        <a href="#job-details-${job.id}" class="btn btn-primary btn-sm">View Job</a>
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderJobDetails(jobId) {
-            const job = getDB('jobs').find(j => j.id === jobId);
-            const container = document.getElementById('job-details-container');
-            const user = getCurrentUser();
-            if(!job) { container.innerHTML = `<div class="empty-state">Job not found.</div>`; return; }
-
-            let actionBtnHTML = '';
-            if (!user) {
-                actionBtnHTML = `<a href="#login" class="btn btn-primary">Login to Apply</a>`;
-            } else if (user.type === 'Candidate') {
-                const apps = getDB('applications');
-                const hasApplied = apps.find(a => a.jobId === job.id && a.candidateId === user.id);
-                if (hasApplied) actionBtnHTML = `<button class="btn btn-outline" disabled>Already Applied</button>`;
-                else actionBtnHTML = `<button class="btn btn-primary" onclick="applyForJob('${job.id}')">Apply Now</button>`;
-            }
-
-            container.innerHTML = `
-                <div class="job-header">
-                    <h2>${job.title}</h2>
-                    <h3 style="color: var(--primary);">${job.company}</h3>
-                    <div style="margin: 1rem 0;">${actionBtnHTML}</div>
-                </div>
-                <div><p>${job.desc}</p></div>
-            `;
-        }
-
-        function loadCandidateDash() {
-            const user = getCurrentUser();
-            if(!user) return;
-            document.getElementById('cand-welcome').innerText = `Welcome, ${user.name}`;
-            const apps = getDB('applications').filter(a => a.candidateId === user.id);
-            document.getElementById('cand-stat-apps').innerText = apps.length;
-
-            const appsTable = document.getElementById('cand-apps-table');
-            const jobs = getDB('jobs');
-            if(apps.length === 0) {
-                appsTable.innerHTML = '<tr><td colspan="4" class="text-center empty-state">No applications submitted yet.</td></tr>';
-            } else {
-                appsTable.innerHTML = apps.map(app => {
-                    const job = jobs.find(j => j.id === app.jobId) || {};
-                    return `<tr><td>${job.title||'Job'}</td><td>${job.company||'-'}</td><td>${formatDate(app.date)}</td><td><span class="badge badge-blue">${app.status}</span></td></tr>`;
-                }).join('');
-            }
-        }
-
-        function applyForJob(jobId) {
-            const user = getCurrentUser();
-            if(!user || user.type !== 'Candidate') return;
-            const apps = getDB('applications');
-            apps.push({ id: 'app_' + generateId(), jobId, candidateId: user.id, date: new Date().toISOString(), status: 'Applied' });
-            setDB('applications', apps);
-            showToast('Application submitted!');
-            renderJobDetails(jobId);
-        }
-
-        function loadRecruiterDash() {
-            const user = getCurrentUser();
-            if(!user) return;
-            const jobs = getDB('jobs').filter(j => j.recruiterId === user.id);
-            document.getElementById('rec-stat-active').innerText = jobs.filter(j => j.status === 'Open').length;
-
-            const table = document.getElementById('rec-listings-table');
-            table.innerHTML = jobs.map(j => `
-                <tr><td>${j.title}</td><td>${j.location}</td><td><span class="badge badge-green">${j.status}</span></td><td>0</td><td><a href="#job-details-${j.id}" class="btn btn-sm btn-outline">View</a></td></tr>
-            `).join('');
-        }
-
-        function handlePostJob(e) {
-            e.preventDefault();
-            const user = getCurrentUser();
-            const newJob = {
-                id: 'j_' + generateId(), recruiterId: user.id,
-                title: document.getElementById('pj-title').value,
-                company: document.getElementById('pj-company').value,
-                location: document.getElementById('pj-location').value,
-                salary: document.getElementById('pj-salary').value,
-                workType: document.getElementById('pj-worktype').value,
-                access: document.getElementById('pj-access').value,
-                skills: document.getElementById('pj-skills').value,
-                desc: document.getElementById('pj-desc').value,
-                resp: document.getElementById('pj-resp').value,
-                date: new Date().toISOString(), status: 'Open'
-            };
-            const jobs = getDB('jobs');
-            jobs.push(newJob);
-            setDB('jobs', jobs);
-            showToast('Job published!');
-            document.getElementById('post-job-form').reset();
-            loadRecruiterDash();
-        }
-
-        function loadAdminDash() {
-            const users = getDB('users');
-            const jobs = getDB('jobs');
-            const apps = getDB('applications');
-            document.getElementById('admin-stat-users').innerText = users.length;
-            document.getElementById('admin-stat-jobs').innerText = jobs.length;
-            document.getElementById('admin-stat-apps').innerText = apps.length;
-
-            const uTable = document.getElementById('admin-users-table');
-            uTable.innerHTML = users.filter(u => u.type !== 'Admin').map(u => `
-                <tr><td>${u.name}</td><td>${u.email}</td><td><span class="badge badge-blue">${u.type}</span></td><td>-</td></tr>
-            `).join('');
-        }
-    </script>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap bar" id="bar"></div></header>
+<main id="main" tabindex="-1"></main>
+<footer id="foot"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="display" aria-labelledby="dispTitle"></dialog>
+<noscript><p style="padding:2rem">SAKSHAM needs JavaScript to run this prototype.</p></noscript>
+
+<script>
+"use strict";
+/* ========== A. Utilities and icons ========== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const isoIn=d=>{const t=new Date(Date.now()+d*864e5);return new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const nice=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const list=s=>String(s||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+const initials=n=>esc(String(n||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase());
+const P={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12h18"/>',save:'<path d="M6 3h12v18l-6-4-6 4z"/>',send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',chat:'<path d="M4 5h16v12H9l-5 4z"/>',spark:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',access:'<circle cx="12" cy="4.5" r="1.8"/><path d="M4 8l8 2 8-2M12 10v5l-4 6M12 15l4 6"/>',home:'<path d="m3 11 9-8 9 8M5 10v11h14V10"/>',plus:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 3-5 7-5s6 1 7 5M16 5a3.5 3.5 0 0 1 0 7M18 15c2 1 3 2 4 5"/>',key:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n]}</svg>`;
+const LOGO='<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfkAAABgCAYAAAAeqAvbAAA1WUlEQVR42u2de9xlc9n/32utfc/ZmBk5TiQxQqIkYih0oJTqEdWTjsqvp4OUpDyhcylFPUXpqDyllFQkJYcRntAQchoih8h5HGbue/Ze6/fHdX27L19rn9d377XvWd/Xa71m3O5Ze+3vur7X8XN9rmiDhRsy5BU1+XlGtcq2In0vc4AzgfX1v6Oc9xa1eM957zwFEuAu4CXASvN51Rr+SoAG8Gzgp+a9t3rPWc7PoyZnPQb+Bryq2upqVau4VRugcbBX5l3N/k1slEIn/6Zag3ufWwBrB7j3zBaOX7WGv2YBmwe694pqe6tVrdEw8s5Ao95/O8M8XSOFTCO6Cf17o8X97e9XRn/wa9zsf1zA/dx9xqutLfVKzXmOCrxnrOe+WtWqVkmNvDPsTvFbA70e8DTg6Xo9FVgXmA/MBdbUZ3GG/THgAeA+4G7gduAfwM3Abfrzurm/i/grgz/4iD4qSNn7mZ5qlfu9U6CRL1KOqlWtahVs5J1xbxjDvj6wI7AbsAOwmRr0Ita9auwvBS7QP+/mibVD52hUa/BYimpVq1rVqtYUMPK+cV8TAc3sC+wKzMv5N40cYFY74F3mpejX1mtH4APAg2rsfwqcrf/tjH0V2Y/eqt5XtapVrWoN2cgnxrivB7wLeDuSksfU2VKTSndGuggjkBpE7nzg1XrdDpwCfFujffus1So+TV+tygmrVrWqVeIV96DcndGcCxwJLAU+oQa+YaL1WJ2IuGCD4J6hZjAA7nM3BA4HrgA+BzxFfx5XRmmkjEhlSKpVrWpVa8BG3hrUvYBL1Livpz9zfc7JgA1qZD43QwB5a6qxXwq8zUT+SfXKq0ixWtW7r1a1KiP/5N9zRvwLwFnAlmpQnfGMKUcauWaM/VOB7wI/A9ZRZ6Qy9NWqVrWqVa3KyHsGfj7wa+AwU2+vlTQN7oy9a+XbF1gCPFf/u1a9+mpVq1rVqtbqbuSdgV8f+D2Spq/rz+MR+X6JPvMi4Fykra9eGfpqVata1arW6mzkbQR/JrDdCBvHmkbw84AzgF30u1Sp+2pVq1rVqtZqZ+RdCn4MOA14zhSIfl3f/BrAr5BBG40RyUhUq1rVqla1qlWYkXdR/LHA7sCqKZLejk1E/zMmWfgqQ1+talWrWtVaLYy864N/JfC+KVi/tjX6E9SZqXroq1UtKqrkalVrqht5NxxkDeB4Q2oTTUGmvzqwP/DmqrWuL8a7SjFXhrha1arWiBh5l6b/ADItLh1AKjszLXnpAPnmHbnPFxAu/LRK21cEJtWqVrWqNVWNvG2X+6CJ4kMZhoaZSR17V2QIbbKA3z1FGPsOKXg+dhXZVatalcNYrWqVzshnwDsRYFqoWnXDUNFGyNz4m4Gr9boZeMgQ2kTe9LoQ0fxBGs03KqM1dMVcKfpqVata1aLYKXSRRs0zgbcEjGpd7Xs58CNkPOz1+t/j+pljwAJgcwT893rNLhDguZwDsQB4E/AVA8yrVjVEplrVqla1pkQk7/7cCdiEMKl6Z+B/ixDrvAeZA38PsMJQ0K4E7gLOQ8oG2yKtfA2TxqdgQ58hg2zGhhzNR+aKW1z296aaka8yKd3JQFX6ab1nU2WfOpGJMuiGUdu/Ye5Vq3cahZonvzeTs+CLNPJuuM3pCI98agbJpG0ckH8Bh6rR/zEwu2Bj4FL2WyPc9v83gBn0kXdlOXuRdfH89j5pFWWPnOJp9v6yDu8Re3K0OmRa7PdOzdnJ2kyrLPsZKUImKt3w5HPRKIF8dPtMmLJ2z89VM0Y4Al4QIJpy977VjH3tJCXe8IbNnAm8Ffh5gJY3N7TmFWrko4AvmBYYgxiYo9dsYDowQ393HCElWqF/fxx4pImTFBtgYRq4ha7MWaqoi6gx66PckxUsBzOAucAspJ11mnE8H1MZWAE8rLLQaKIcmIKKPTF7Z7/3NITcag5Sdpyme7QceFDPS73Jfcokq81kYprKwhyVi1lGJsaBCaMbHtPvm7aRv1CykQTItNImKPT3spHzbhcgY8hnqb6fUPl4QPfOl4+sAP3pn3f/meaZ9zpNP/MRBJf2YM7vd/1cNbOJ6wPPDMAA56L241Up1bqseWdq3MaAXwCnAP9ZsKF3B+xFAQ5+ntDFwDOQcb1bAZsiY3HXV0Gco4q+5h3Iuu7FBPCoCufdwC3ADcBVwHVICST1hGx18+JTyud0xPoOG+b8LVIZ2ErlYUPgKSoHM1UOrEOySq+VwP3AvcAd+v6vBq4BbvRkuFagwxcNKV2feGdoPWBHvZ4LbIyAZ2eosnR7vQK4D7hNz8cS4GLgn975aAzJYfEV9izVB1uoTDwT2EBlYr4xBjUvSHHGflx1w0OqG25HcE9Xq264I0c2igY2N4ZYek7NPm6PlKC31XO2gRrUMc9pvl/l40qkhPwnlRmb6c16NO5WZuerrO5gnmldfafTzTsdV1t5J7AMuAy4CLhCz76laW/7XNEGCzd0X3axHoAiwW3uXquQdPiNfShg96W2Bi73QINFPeeDeqj+VUD93xe6+epEvFQV0zNVIRW9HtD9+SNwtio2uhWMNl71mqow1i+wtOPuc7Mqt/Ee34FzaHbSzFG9Q0xBM3KfqA3G5BfAOeZzWx12p3xeqFmjXdSwF8kouUrfzYXAb/TPFQVEJ05P7ABcWrCecO/+KlV+VtYiozNi4OUISPYl6gj1sh4Efgd8B/iD9/0GZdztZ22E0IfvobrhGYGcqYeNo/N7dXZWFawb1gaOVKPllxiiFu8/73xm5v9PA05FyrZxThDj9vPZwAHAPsBmPX6Xe5Cx6t9GMrvdyod9vlhldX9gTwMi72VdjcyS+T7wj06fK9pg4YYusn4T8MOCI2R3MO9Qz/TRPo2n+7cXATsX/KxOoeyi9+/10PtCt50am1cDC3P2J82pxeUZmaxJetkehsT796l+l/9FuPof6FOhDcrIb6nZiqiHGiTqGV+JEDqFXA111pY1MfJ2nzdC2BXfnKN8Gp7R9OWglQxknvz65+EmBMtyijrZvSr0QRj5vwLbNDlH+wAfYbKkaM9PO7CZNRr+mOyzgU/od4oCt3H6jv/LVDe8TNO23cgELc5Hnm7IGw9+jeqGH6qO7kc3OPnfVGUuxDpa31XNjDx3e/ks4KMI5msaT+Rj6VU+Uj03R2hGpJO9SczgszcC79eMQrcy6z+X1e0PAF9HAOkPt3su+9LXDSjgyzW9WFSt5+wAz+o2adM+MgSxEaznIC2ClyKdBAuZTLmnRqBqeiU56Fhf0eeh7xNzDwvocIdgV+BE9eA/qga6keMQlCl9G/VJcPRFNfATug9FX+P6eR9QA594Bt4aqAXAZ9Tp+JQaeF8OEiMDSQuUdJ4MJN6/z7z7b6aR1VKVg82MAYlLXntvaIr1J8Av1cCn3vO3Ojv+PtW8M5pqdHWRGo8o4L4kRsG/Qj/zbI3w5pkz26lMRE1kopluiD3dkKlh/KzK5ueAtQrQDXXV9660WMR5W6l/Rjn7OQZ8UlPab1QDXzeGtB/5iDQrcIk6ma2CysiUZXfUDNoP1cD3IrP+c0XmXC8APq5Zht0MpqytkZ/P8EBQ3RKlXOylcoq6GkhNtJ9DPAehyr0EeJ3xOu0LDjkPIDKCkZma0FP1QF8GvMYDNk6FVjcH5nwt8C79+zSj5Iq6Ir3v9ZrOi3MMvDO0+yOlk4/p+aqbqDWUHETe/Z1imIWQPl0BHKXfIS3ZzIbIyG9dFdgluo+p2bukgHa7xDhisTpCv0AAr0V3FzmH5RkIcPg3mom0yj8ZsG6wRmMt4HCV1f8oQDckAc5dTWXY7ufGSFny40jp0+1lrc/3Z8na6hqg/RJhRs0zqLZuf4Qa+J2NIxkXFFTFRq/XES6Z3+u5rjc7y7EH+AgVka2bk47qx8gvM4C+uKDLIZi36CFL4MArz0NAG4chNSkrdNGQlGZiIry6RnK/AL7cJ8FQVjJQm6Nk/kaLaCw10UGjz7LRURphRF5KNFNZOlEj0KcbJ682hOg59hy+NTTteT4C/GmUaMpkZhT4ARrpbmSyUnFAJPgqjdZ+rYa+qHKE+z6v16zea41xjwvMqBVhNDZGar5fNTqjTNmembpX46prlyBYsnpOSpsC28ydg/ll4EPeZNbYBHenA582fCtJoP2LzHPFqmve3+ws12jeM18kytmhCs/pE8nqIqY7EaDKTK+m3a41Ku//xebv0xBEKl2Ak1yk/mqExW+28arKFiXVTDrwEFWgb8oxVt2Q4Qyb8z8ySOpvqkPpp9VSL41JDoCOLgidzkcwDrHXMZGqM3sqArBsmH0vw/tPjLF/gUYcb0DATLUSMD26VOvbEVBcZpz50HszZrIHp+p57rdn2hn4jyElG0o6utvXDe9T3fBGBLTZrW4Itebq/bdTB3CtAe2nTeF/Cfi7Bkpj6hyurQZ+Z/3v2oB0v32u45Fa/Y/8Gn2tBcKxaC7ygxFEaxHtXA1VUMPmZE/MyNpTzOaW7RDnZW9WaWpuuv5ZL0mEHvWYpn83QoNcz5Fr953/itQfxxFmx+chGIVOnJXMOK0f8RxEpwTnMpmKdW2flFShN9QhOhPYT587GXLf+EMICO0kD53MAGm+VyE182NVZ/W6J85pOlqzPmVy+DrRDfuoI/uaHnRDKB2yAlhHZXWtAetaSyp0EoJx+TvS2ni2BrH1IZx52yJ9EgKIvsKWEWNvAwkIONkLeK8KUBFpjCTQFXfppe+hBj4uYY2z1XJe6N6a7hnFUbvOwG8BHNMkgo+R+vmeehDfgtTsX4y0Y36pQ+Xk7vV94M/m/dsMwU9KbuDz5HcmAhDdscOsRhS4rPedHLrtQZ+LOpL+3LvHDh4nl+9RAx+y3BBSN7xcs2PD1g1OPqYj5bj1WtWgAztBDkz7aX2eXxgDXxvi/mQILuF7+lz/3jf74u4dADnJVzUVVPdq6r1G8yGutIsa8EITwWcjaCTdYX6bXo0RclKsQv0WUhOzCsH2Xr9Qs0ip58zdDnxYv3ur1KzlUfh4Th2+gYAa9xoRA59n6E9F0o7DKL+4z3u6nqlhnyWXBv2aZnq62RO3p7siKdTGkOvu/eqGtyKTSTvVDSHYMJ0s/Ide2RANqtP1+2gWbJeSZG+dY7m1ZqD+7ZjZg/SPwJ66u+9XEYTpVl6rQzJCRtIp+W9o9FEfQQPvZ1q+jCDwO/Ha/RYehjRBsYGAHBfnePYRgjV4C0JuNOZ1G6QGcPl9jeiTJk6e+91PIcOTbNbGKfTDRqBU00o5bAT8T8AR03SB9YhKkLZ26O33dBHJOr0wC0mdJiM+LMadh2NMC3A8xEh+DYbf2ePe52wki1um7G1iyonrufdl239uCfzAlrnqtUgr14lIXdT2rUZDQiF3G/28AXhVSYE0vSDT5yEAoYzR4KWva5rsqJwow/XUnq6RfM0we+Wh7WPg8+oMJF407+69FCGgiI2cOrDmV0Z8ip6rH++n2Yi0TT9waAVaFhnLkLT9Wh1Op4yNkl1kEPSjrBsy1Q2fLoFuKFNHT1bCEqfTSQuA/+cyYrHXlnbPADYzNinCg9TYX6gphs1MO4dv8KMScaLPQdKzodKKqSGtsC1faeAU1Js1eimzcopMr/o38epP3t/P7EBuUpOKP98DoVouhoN5IgufU+ivU2cjRKkjNe++4RGmhIqWjspxdFhNx3CnSKZu/w4Gr7jf3xDpXAmpG+o5uiELvA9vKIHjElG+KXdlzTK/1XV6xUYYl2u0wgCGeyTeqL1dgOMQ5PO56j0v8gx+Zuqp0ZA92wPUGIYYydvIYauyDEkhJss552U20lJHhyn7YaZSj9IsUB4Axz37HR0Ol3COwz884+4M94lIT64F2zlMySEBFGyaw46VeIQpRQ8Ccam+HShfGnLYEdubDJtZO+V6EJJWTgNM80w9lkyrG6JAxt7J+nTgwA50QzXHvhzZl6epXX1SQ/8fEERlNsC+XbzhHbvrNQ78BemtPxNpC/CnJw16RrJT7AcFUuzu8NylRuUmpOthAVIzfb6+PAKlijIE2PK5kozgbGbgX4CkRNtFz0kfkYJ718uQMoY/dMLRV25nHNCi5eCvCKPXMj0PMxBw2mKVhaRgOXCG6d167lb3aN690+chHRx/azKjwBnYORoAZAEMfGxmEVysDqmr/2+GDGRaOxB3hfvs1yEtgY8XMMCrWmHtVKS2/OyaF7n/FqlNjg3pMFmjPV2V+Qs0altqDP6lPLHGWgs4O92vxW+PTDoigGK/XQ/R6Uj6mBwyiFciFJyLClbwriTyLGToyrUtJqsNoz7mou1ZSJo+aVEndQC4TRGil6jDyHmTHBDYO5EhEHHONK1Xep9XhJMVI/23h6is15vsxWKEQvNlBcqBiwhfgoAw72gjA8OogdJmoFPRy/U+v7SFkXdO34vUGS/a8XJdIkerDnw85/fWRTAVRyK920XrhgzJXu6MUKk2IzXLSiAblKjEm3rZxGgAz+bu/wIgiXP6ic8b4kzgPN51p+Seo9HbhSrwx6j3muSg9EP28u7ZQequ10O8E/BdNfBJzpCK5UjL3s4IfW6RCjgyxmrnIfYpt4vij0baRBodgMP260DpuO+4wHxvl6r+DFKn91H3rqSyR4EpSp/N8QzzHf0r00zPnkhXRFHz0J0MzEaY37oZvUvASX+pR9Fsh3s0BmRYFndQynx1H6N8m333WJ29xQh/+uM5pbwYwVN9Den0uL2Pkd7tBnjtWaIynh0k45+RaACBXyf75Zdek4LtR6t38ExgkzjnfxxPOVCuvsFPDUfxFkh/858Q4N6RyHjSzBv4EAV4aTsHmGP/KMJtfYdGDZEHtGoYYR4D7lMDdl/BaTN3nxcO2Stvlab/QAfgH2eU90BSjG5YTey1/sXmdw9H2LTG9Xd/a0BoaU5UsxAZEFGUM+Rk4WjgVn2GrAmXA8bQfUiftSi2Orf/uw65xpoZZysG/glcoFmuXyHlu5XmnIceD7u1nr00B+TZ0MzjrgUCspzzfxMCenvUzMDwQbmpAaNeh5QTQww+AgGZwvCzO9bxexgpYZyKjM49V+UlHlImyuJZrkMIc74FnIwMXBoPDG5152EO8Lxajtf4O41eXlQicpTIOzypqZk+R6//RjAFP0CGTDzex+zsVnPUtyxQ+bnI+STNoow1afWyis9xI9+FsBt9mOLa+KwH2AnQaBCG3raqndBE0bYCDH0L4XQ+N+eezpAcqMZyXJX1FcB/evz8/vd+lh6iItKizildoTIcd8Ajb0lWjkAY/IpQHG5vthxiRi8zZ/4sfYdL9D3atRlCZHQIglfIAhq3pyHp6ps8p8L9fRGClygyA+acvke60A2JOn2X0jmLYTfOzmZI2XD5EOvy7sw9jIyVPlmzF3athZSyjgpQ2uyk5HaaBsz/l/PeNgc+iDBvpoGCaudoLGo2qeuD5sGykgKwal5LyRjS4/sTBLB3CJKCbRQAjLKMXOsUeJCdA3JKl+k1p8x+XTA2wH2nhUxODSxDRidCiIe28dJ0aQf/bh7CLX2cGi5nCMc0KvmBOll1NfBXIdzlDzZ5J24/nhHgfKzQq1On1BngpZrRilvMGO/0co7D09SJ8Q1nxmAIcVYB/6Xv4gw18P6QoZsQUOQemtUiELrcYYQ2yTkT7lm2NQRNRWJ0zjAjTzvVC2i2I8R+rIMQrQxLN7i9uQUpKX3GlCdsKed+jeoXm7ORDggX8H7NIF5kHC9bRrhBsy3/NYDn2ixuYv2XMskANuzJVN2O0myop/RlpCXvgwhYq9EHf7QT5o30z4mcXtVurwl9pmuBq7us5TkjcBMy1KNoj3oBk0jdaMjAO+cZ/1Wj8eXeYc48HoG8LEAN6XO/SmX7QpWNyxBuADRTcJZGxPd0cPjWKXgf3ICbBV3KqXPwlugerFDZ8q9Vek00ucb1Wql/roGAuYZRZ401u3KCpxwzr87qGAsv1sxLqE6b1Dv/efuxSOVwVUG6oa4R+WMe6LPTLNilBQcAkXGO12qxD9kAMnzLEdDrUlPe9NksXWnzXqQU+mDgzINzPo5GsBF+/b1hAs5Yn+0EpD03xGCof2egai3C/KORNp09RoTVzbbkucO+ITJN6kCkbn+ah5TvdsM2DzBC9lo91L286IdUiOcVlKq0B3lBGwUfDbDns47QIX9VFe1uCNp5Z404azkRbpbzszGktuqvexEg55e8ltJWa3bBsutKN29DKHLHOnT8nMwcg9DzrspRZlEPOIgMAQH6NcYsMFgpQQbmnGyGxWQtFOuE7ts5SE32jQH0VeY5dnn/b2sDrqIABkKQVG+3qdzMADgnDLajSAzRPIZXh09U1v/WpoSRmTkSt2gm8IhAtsw9141I+3HSBhBqndRPIGRL8wOVm+bVWqTLJjTlcIEK8CjRt8aesd8CGZv4E6SGfUeXRtW9lMuRFsOJJrzU/t8j7+DZSMQB6f7Yh/JciQByQtRD5zJc6kqLCaiZlOU/kBT7D/QZt0EATzupnG7YxAmr5XzOder4fUuVYjREUFFiSmU3At/22mGaGXy3Xw/w5Jo1I8oy90VTKsm6kNmvq5EPhSNaq4VuOAu4WbMg7SLGqIOfxQg2KuvS+Xef+wiCS5oWYB9mDkkvJEga/sQOcSsYPftjpDsrCWBM3Z5/02Cmsg4dg7uRrom3FTz7wn2/ObU2qYcHkYb6M5He8FGasJVn7F+P1GgORACGnRp6d5DPY7LFMFRKsFfUf9ECO2+I6XoXwe+pUfYVXh+3+/zlSJp6CZMDLJ6BgIM2ATZAwJIOlLVSsx/L1GFzs+V7ye6sDIg/OAlpozvWfHebrcqalCaiAchkFjiKv4xJ5s1Gl+WrK9UJ3CgQ0GqNnD1wf/9WyTjbx41sF/0cM4ZQxnEG8Pdq6JMOdaYLWm9Q53nLAGyEiQZ+Z3aJrXJn9g9q5EPs54xaB57GHUzOTH+pN0N71Ix9HSH5OAtBUx/XJfo+xEzoXno5swGkzWd2+Pkh2LXqSGr0FCQtfhJS57rRi24tsUSq0cuVenUbQXfrLN0XsL/VcYXvj4AGf67O5d+96CWPRIoRpo9Fne+GGZrTTR3/ceAaNfIh9mLWgHVDPxwADmsR4owOM9C7qEuHNjPYsmtMq3XRtfhbkbJA1gNRzjUBO9nGah2SMdyHoFyPRZCDjOj0tZrx4r6ikd5hXRj6oskVoibsTO3QzNEAjHxtSBOh3IH8BIILSIH3qqf7Y02JXe5993oTVHnWxpBmPRh3d89bAxIGxebQv1yvx4A/I+Wd8zXafazDKJ8RGd+McdCyHlP9twSQz6gD4zYI3RC1OYNW7kMSrsRDpBi+qsN5FHl7uSyAbLh73YBkuuMuu6RA2qEfQspBhQdNtS48lTqCUF6ixn4jj7Bi1Aj860h9vgF8tMvIoZ9UbJTDxpQNIc1f1olPD2vm6J3GIXMsbAeqsf8V0oN6gZdZagyoxcspmxWa8QgBmEm8OrxjodvNjIa+UI3+n/S/86L8UTD4mfm+f+/zTNwxAEMTUjf47Vi97sMjAY18NGDn352vFUz2w/fyOXcG1Ae39aE3H9ZAOoSRj2pdsgu5Jv8lwCdVESfebN1RmEIUmYjxcN3gYwO0MkTexLA8z3u+XmshLUtrIoCyNVSxTzPMbOQ4CBsGMsqdTqGLClYccxHgVeKxWlmH8jV6na3G/uwcY09g7MRtSAvjswPO2Y6apOQTBHOwCTJS8nGN7P+ApLuvYDJVm+cwlHU9hmAw+jEWDwR0UqMA/OLNdIPrcFlH9cNTjG6Yi9TFk5zplJY3ZEGgvRi00+jO1/169foM9weUjX/1cG/3HVYh+KIgPA+1HniCE6SP+CDgRxoF72WUUX3I42C7VaANNSrXqrEowtDHXn+kO7SLkDa85wBbIeQ66yMgt+kli7wHzXbn7rmxXr6j4U8tjBFg3p4a0X4JIQdq9Aiko8tSRl2N6rMHxKYVeZFkapygWUg74c4Iw9eNaux/hqT4x3PksozrUY1A+1njJZ5nHplMYuq1Yz4T6Q7ZXvXEUxHSmbkFyNagjXwW0Alc2cfzjgfOQPbTtrySIdVdW7UkxAbZvBuSyt/b3LNRsmlA7dJk30FYq+7vg4XIj5jmITzwe6kC3ryDul7W5UEJ5VANM8XbLjJOPFncVa+LNLL/hXEEsgDfxd3vJwizYjKkslOcE+XX1EgsAt6nzuvp+qzX5kxVpCTp+kiV8ERA55Qhj621Tv8mCHX4Xsgo2407ZFPLepgqOFV0Q79nuRHA6YkMQQ99TjsMYuNqfU7/cUrUtZZtC7wFmUm+YZOJPFEJa/R1BIT3ac1QJD2mtt33fD7CpPYqbx/8CMzW4UatY4ESREyJl0JfrNfFCN3lWV2Q2/QyHewKpB6+eMhzHppF+YlmjLZCeoR/hwAXf+MN+SlLGr9RwLNkJe39dx0D+6iO3A2hDc5D0+fphqSEnRDVmlyr+ozkQ+1pFhc0K9fVha7UyGZrpCf9DCT9luRQ/GUl87JTBNS1TZcKOzFKdXdVoJcA71EDn5pJUZmh4U28VrBRM8JRyRRpbIzETkjP6g8QrEMIcKjDRhxJeameI69GuzdS0rgYGYua9rA3UWVAutYrILS7lyGYpleqgW94jk0yIrohGlHnYnV0TqK4YA88NqP/TlVF8myEiP8cJmchl83gO2U4hvTPd5uCezqSDj0XaTWMjWGPzczniGqFVqoWhPRmpJy0ZQfjaXslbzkPYVpL+vDmBznbIUVG9p6uBv/ZZm8q+SwWcNtAsnrnI/ilbU1Un3nAuWqtnisL7TiFIHZpmPSSIwk4ARn7tw0yD7yMBt9FM69CAC+dzCxvIHPdL0WIS1KPijWe4oJJidskYzW6WyBp6hAsaC4KPkyjtLESD3SKcpygvZGs0weZzDRFVTTUVwQbedM8lyC4HD8QqhyqKhofKBNciBfRyIlklyHAqJdpBPEeNfhlSOm7z10TqZu12h9n4D+mGYt1VLnHI8YZMNUPmxtg8VRk7ORYwV6zq6U9jrT0XTMAvoWiyxuzkPbRk5EOj6yKLHuW+diAH7+v+zrNZH2qfZ26OicrawkkHtDkID91HSHDHL6hBn9r4B0IyclDOQY/G/DL2rcFIMkZ+M8h4C7nzNRWowOVjZCxd4Z+Z6RsFCKajxGijZcgQLxaQSAyBpC9csRQByAp/OlDrruOaiRvWfF+hoDr6iYtX61qDUWPx0MYFVj3AGgxQizyXY2gt0ZIdn7HE6e9NQYU4URIH/tTcgYZOAP/QYREpx6Is3p1BteENGYfRvqOGwV/P2fo71ZD/10TudVL7ghFeg5XIe1cPzLnszL0+Wcia1KDTzUjso+ZRhathntUyc1qFsl3GuE7pXgHMmZzT2A7JOW13CjqLPBGZwgieytvj5yB3wMhXglN+pOZGn+rq6pRdd7GtBABRoagKHVyvALJSr0JmYhmx+RmI5Dx2BcpQzWGoB+yEXVOXenjaKSrKPS0zk51Q7WqUkRUlgg0NelNCxC6BjhUjf33PN53AvbqgoAE/aEPc5E+4yhQpGMdn8g4P62uqKqPdVU/3zvg89v3dgrCXvYVNfw1k5FKSzzAqYG0BW7bxNCvzlFa1KJ8t5PuWyNQ6a4X3TDVzn6VIRgQ490glHHDAwgtA96O1Oy/jhDXhKYS3SzHUz8MmVde9AQ+y8seG4rPOxFe/eVqKOo5xDkvCjTYIJtiB845ZdsaxRwFYsNzddh/IaWdk5DpjfsxySduCaXikhmxaUgG7cVV2rPlvSMDtDue4uc5tNIN/1T5Wo5QovqEY9MRwp2ZlZlbvUGFZQeLpd7gm18CVyNEJ5sHMvTugG7gRfcbIdS9RROrZCZ7cSsCfjoHoSC9h/Y0nxcglK5FP1fE1PKu3XOug3RQPEB49jbnjF0HvBsBah4AvBF4ljl/ZTL4iSF22gPh50+qSK1lmv4NCDVtI6BuuE11w+9UN/yL1lzsNdUnCwc0W6FaJY7kawOIyIua/DWGoPJfi7B2rRFwAthanuJ5O8JSVWQUb+c+fwb4Mk8edOBTXPpRxNiQkMTREBy+InAks1RuHggUyTejf44QvMnnNEp+AUL//HLNDvkGPxoi+M1lI/5LjXxWpUqbEmglCMtnFnC86tHAiTn86Hm6wcn0PCNTUcV4t9qWlqJR6OnF4wceA/4GfF4VZiNQBDvHDA6Yod56kT3EFjzzBmSoCoadLG0zlCE053GjZKmsuMBItTYkB8UZ7gnNwFyATHFcjPTZ74YMlqnl8JkPMsp3zsUeyJTEf45Qi2jEYKP4HYDnFgzmdOf6UQSpf14XusHqhSp6rxY1hJBmRhthy3K8+Tjn4Gfm/92DEEKESoN+B2mJWhAo0hgztVs3/rHIg+OigCPVwE9TJ6ZeEjrEMg0tSRBGuQRpb+znPQxzrnpelP4YkoL9nZ7D7YGXIvXwbb2zOai0votS5yL8AqcNyGCMUvuVe859TPdErWDdcLAa+G51Q7UqLMkTjPxn9TATYDb06Uj6uci0qEOX3osMxNk90AASG8nuZn5WK0jZJ0j69nhDwZqVCFeRlQSTkSCp9Verwflpn0Z6gsnZzVkJwKUWRLmSyfHNHwc21e/8YgS9vYmX1k8D1svdOdtejfwojBIdNDtmhJRdilTS7p1epUFS0qNuCMmwV5VuGC3gyF/VQ5zQP4u6piFgtRBC4aKgGwMoa3evFUYRb1fw93D3/Y1Gct06QZHZh2lT9OBlxijvC9wFnI10WvQzOvZR3fOydZPYmQ+u3W4ZMknvAIQGelcEu7HUGz+aBoyqF41YPXQQ6Hp3XucDzyyYc8S9y1NNhrIX3TBGOLxOVRsfMTKcW8x4w1pBV6TGZ5dApDuRqVmFWo/on9PNQY4KfqEX95midCAypqCBd4jgdyApy+n6To7vMTPkfv+hwHJThMG3rJCu5/kxjfD/G0Fy76ZZDfp0etrJ6EY5uIJKIct6GsKMSYBBWX/q06DONBTF1WK1bcnLYgTEFmrtFyjScB7uGgE35379c21g3YIVnHN67ugzRTmXJ3cBjDrSNTN1+EMRmtWaRvSR/vfdPRg297z3mlR0VgAbZCekJJ1crUii/Cg/RcaX7o/Q6N5qhqMUveaow54OIIoroiY/yChzIZP4hahAvTaOcGT0833mV3MIqjKDU1B/CTBEwSmcxQj6tOjaoRuL+fSAL+8Wc1jmBBK2R3o8yO7fb6yGftAtTqHbzmpIWvpYM9XNyehDCLlM1KORv6FDJHSnirsTetFOrm6ifNsl8Ac19HcHejczkLRvlaJ9Mth17UB7/jiT2aasxwBiU8rXJVMthoOuvwKpdxZJmhCZaOzTqoSigh2ItZislccBDPC1RsklAUaURki6vZf7uj3YLgCyt1uvNysYdBQBX0PS0jVPSbn//00EedwLT8LlHfzONOD5wEUd8OG/U393Qo1hlDPMJGuisK3jciSCA+m0FNEwz7oMOAbhWWgEcNjjEarHDvL5ZgX6zJlMMtV1W5pyv/v8Ib2vqGKsK4XcPqFP/gGN5ouminXtZy9GSDW+oQppooD7rgLepoa+UXB/aqLPeFVA9LrLbGyM1FmjHjMZewY8WMMgu4mBv6sBj8z39PftToQb/t1dODhuwNHSNmOEUwTJfg7SJ76kSWkgMsDAAwv4/qeozMVdRl+upe78QMxmK5H0cTQAg5GNwMS+kJ0tbo9nIPwEt3Z5Dt2ZGTO6oeqVp0LXg6C8o0Ao+AZwHDL9a8KMl+0187BKD8CHAxA+ZCZVf0tATzgzvPPdKrbYlCpeGPAgD8sjHzekH1mLzMFxGvkmHeyfywDcCVzf4r26zzxYFeVXDEI5aoKC/onKSt30MndzjesZ2a/HrIgDKT6oBrloY7xcz208IpF8NMBobWWAz3QOXi+teU437IKAhdMh6IaqrFOy82CN/CMdKsxuhSFWRXka8Bbyx8tGbf69AyfVEfKbUxEO8izAXHCQOue4OchZwQLsMg+vZHJufdzlbPTDgdkBZqN3CjzLAo/7bRfx36gy1Ult3t3vKqTWmQdSc/u6DTKpro6UQ97aBFPisj7jCJFNzcxm7+aaps9zELBejyNeIwQ3Mj2AQbt9xCLCbID3fiygAT3AnIWoC10LwrEQ+oxWazScm8wZ0LuA3wYCatgU1PfVQG/rjZfNjJDGxvD7c5N3R9KnuwSad+0U/Y/Nz+4PcJgdZuEpCD2vHUQRNfn9xGQy9kVSxOkUJLzoJKPk9usraow7dUgubmOwMmRqXM3I5VHIQJu0xbs5sw9D6JyUBcAJ3hS7TrNbmWZ1kgKdPrdnN1aKvene3B1gb1zJaFvNKDXaZD/taO5VSIbzRQGwGb10nlTIfcqTrgcZgBAy9esM9n4IRelvkB7oLRAAS2amzqXGMdhUMwBnAucCWwYS4IYB3F1mXto9CHd30d6aU8jvYJKDv2EUfGIOr0VWvwVpI4sC04BGJZ9OGCH19bOM09Rr77GruS8CXmcG/zQQQOrBTRwqJ6d/QqaC9drG5mTh1cC3DOAwMhwWiXGAE/PzCaTF88MFZ7bcd72i0t8tsxyrArQvOsfvS5pJWmWyVc10QwMBqx4TKADKO0/VGhEyHCcQbmBGHKjtIjL3riE1+m8jjHvXApeowv45Mjf+QuAavb6PTOsKTeUZAd/VQ5WYYSLXB0rJOK/9cATo9TIkfWtbq1J1gnYHztC9CNn/mnUAKspKdCiObbMXzvDdwySYMm3ihL4PQTXbvvRUjXweMNVhQh4yWYK0T6fvnSr7L9H71z1ZSI3D10BQ1GcjxCxFYVTcfR7Xc1nVWj2CEf3zH6ackQXIZsXA9xBQ5vYmGLHyMFt14/nAp0yQMCzdUC3K10Jn08ef1GiZwF6gHRJSQ1DmG3cQZYcS3tQM1TnZawFMNVJ7ZSBF56LIl+h1A0JQ5Ahf1gO2RnjLBzGYBsP0V+blnNMlSKvb4iYZHucUXq7G2EfKu6hpA6QOmnktky6Vfjjw/hwj6u53jkbiWQHZnR31fn8Gfq8Zi7uYBCWug9Dc7o4w38UFl27cvS5TQxaXaGBRWWqjMQL8vBIBwWaBsp8Z8Ea9lmpA9CCTCPwtjW5oDCjKnlaZztEBHNY84fgjUjPfP1DvtV9H8ifdNfNokwGkf2tIT//9Rtk6xfbHAIRBzTIqm+vVDEU9qFRZMgJC7YzwcWrkoxbP+ccmFLBu7w9Eau++3LvffzvSh36bdw/350UFnZnElCOez2S/cydGuei9PdlDbVeK/MlycR7w2kD7E3n6+Tl6NWupHZRuGJsCQ4ZWB1mNHPDO/+GHgPuMshmEom5GDRoPIGJ15YNLEFxC7FF4RgiPwF8CM0glxmg1TItVwyj9QdbCxkagZu/S6r/WCCcPaZ8YGliaRPFrImnyvHS3i6hmA4fl1L3d/a43bHppQQOYUiMDPl9A3Zs1X3RW6y4mp89VrGlPlvnUdCY9HqAzqVn2s56jG+IB64aKE5/R65O3h/tO4F1NyEimqmf+qEZy9Zzam4vqTxmQYYu9YUHJkNCsM4fYi5x1qQAnyB9ck5pphdfkRGOJSYc+tUVE7CLZNyOpWf/3XNfDuQXPaoiNDEQd/LxIUOMXkR75ZMR0QDZg8qZbkdIKgYOiyLz3YeuGGZXpHE0jb6Pa04FPGN7wqbpcGuxgpA6el71omMEo96xGqcuZI/QOI6TtsVkq/TxDxJR5OJRZwCFtkOmRATkdnPO77p7nj3i7mTv/1yPUwaNUix9mZP/1wJ0uZVvTq7r56Bp5a/iOBn6IpG1XTcHv7uqnxyCI+lqTtKRLh96LILmjkqUvs8C83KNwcGPNxnzNi+adfP+2RRS/P7BZB3Vt59y9lSfPeXCG8C90zsJXVgXo+Pib8ehX9dYngz/PRTAf8WqiG2pDqslHlZEvxsjbWd5vR2ZWj5lJYEyBFL0z8CcCHzEpedqk5k7QKKdWosMcjdjwjZAgk5MR4KRFm9/P5KCZ1HunYyaK75TAaE3gvTnRfISMDr5uBBWKOxMJ0kVwUQdnYnWO3LMczMahOeW+MpyJqaQbKgezQOaizJAsvB7pZ68NoO40qNSui+DfbVL0WYe1+4NKInSZ+U711TiSt07YvaYFcpUhqnnQi64do92rkPbETpHJ7h6OgjY1Eb6L4v5s+tlHxcA31OE5DqnF1yoD33XJbylCJ1sG58gZ+IlAWdjZFeHM6DgwcYcf+k718N2/qY9wpDKOTMX7iIn4si4mx12IsIslOajnQX4fZ0SO6GP2dKuDsMaIeetOsf0PQkNcM8h7vBGwzjgf2uVnumh+vspQljNadkmXcjVsA+WcnmM1q1FF8N0bCacbPg/8rwFiDkvXOcftUKTsUrRumElVkx/5SN7flBj4AvBSpE2oZhReNgLG3UXvf0E4vk8wUVnWAzDpS8BnTESYDiHySjRy+GIgpTx7xA6GM9y3ICC8BGltOt/LQDkD/GKEdKZb7gEXub8LIclJzVlwPPZnI4QhUUkNpnV6JxAw4aEj5JwMS5FHbZxuV+I8a0glTvscHwBOCoS+n13Nqh8Zuc3iLgQnQaaz7Yik9SZMC0/ZIvvUM+4PILzOi4H/M+nIrI/03H8jHQiJyW4MstxwLELekyFtPEULypwRJoBwVLd/BpblcB/QQxTvk6Csi4DwMq8U8DBCM3oYT5zsWAaH2D8XVyCMeV/t0eld3afQ5UXQ4wg5zo89srFB6YYEOBLJaNUD64aqRj4FIvk84/YQktbbAQHlNbzIfljKLPXG2NaQWuyxyMjQzyCpq34NsnV6jkaoUB8w7Vkhvn9q9n8lAvw6VKOFjElu/bRAOs01zf2jEUl7uaj6eoQOdokn5w5/sT1CCZv20BKZmT16D0/kurd79UU9I6d5EwbrQ8r8NMy5uBMhvdoJIYHqxumNCuA+GIQzkTW5Wv1Ou+fudDriOMK9cITRFY1A771hPuMRdTw/ZTIJNxud1cmedBrJtxuDW9RnlSmaz4Ygr+32Lmtyvv5tq+I+vMUrkfaj7dVrvMsw1flsXUWnADOPGc4ShMQI+9nHEQrIQ9WbTTqcPd5tyvxHxuHJU+ZZn4Y9MwQ55wO7In25NsV8TYDhGGsOCWBTRL9xpJH0j5s4PwebyLXbz4tMNL8J8AYPuGdHxV6HTLXbVeVjpTc2tB5A+duJhZYpMdGsxhF6Lr5ssnH1Ab/TQfSUR02uVr/TyXN36gTGwGeBPYBLc6bGpX3qvrpxXGOkTXRn4AdeZukGDzcSdfC92xnYubTvle/3s0IZ+KxkDkbUwZ612ruohZxGQBT3oUTc2MulyPSuZ6nCOw1BOcceK1PkRRX+WNm8K/Xmyfuz5xOTErsZ+A6wF/A8JJV9m/n8EBF2wyjP/ZF6/xmmRS/2qGqbfd/U+x3LfBepktgPSa1elhMZXFXgdCh7kOc3Ee7YfFZRNb/Y0OlGfUbzmTqh13n1+gYyp/t1BYzMdP/2w5q+9Oe42zOyROXjuUiJ52rzvhKv377RRlZ8uWl4shCZc+FaCE8H9tXv/lk9n0mPmIE4gMKLzX5EBc1cCPF8SQ/ZvgvU+L4JKR9FTd552oEOzDzmOxCip1cgJaKrcwDBVxd4Tt091gbmtWHsJMDY47gguug4wIyPpCC9W9Seufsk0QYLN6SgjbPK4ikaLSxGUuXPQqZ8jRX0BR5FRjxeg7RI/Un/vrLFtDsGUPZwn7WFGuWXA1v1EBHX1XH4PfAzk3aOmmQjZiLTqDqtHeal5/NIUW5iEp3rC/aWHTgVEZ31GlsWugmEfTAtuKfZfc8NkOld9ZyD1a63OGtCxHN9k31qJh8JsA0C/ttN93JhQfzj/0JofC9XA3Ox/szn8s96LOPMRgYoZU16srM+3te47mXaR5lpATJ2t2HOS7894+49L9dgohcMh3vGF6nD9WKEhCnqQfe5ctTp6vTn6Qb3vWfp5zSbXhl1ACrMW9d7+hbDhreoyQwIWpy3rIVOcj9bqZ/bq+zO02er9xDdZ032zMnG35GybdTjGXiGBgtpjxmkprakCCPvpzHzDOtcTW1uqgL3NFW26yCtWjMQNHJiepwf15f6MPBPNeq3qfFbhozAnGjiVQ0LIZznWGyBTBJ7nirH9U26yxm1hxDK3JvU874c+GuO01K1NjHyGJg8TMg8lY0t9XxsokZ/gSrpGUZpNvR8PIZgTu7Qs7BMnaMbVZaaDbypwFIMpQTls+HN0szODvreN1d9OMc4YivVsXAkS5drhuoGz2jHlW6oVrP1/wFmR3kkmPy5XAAAAABJRU5ErkJggg==" width="168" height="32" alt="Saksham">';
+
+/* ========== B. Sample data ========== */
+const ACC=['Screen-reader friendly tools','Wheelchair-accessible workplace','Sign language interpreter','Live captions in meetings','Flexible working hours','Written instructions','Quiet workspace','Assistive technology budget','Accessible transport support','Text-based communication'];
+const MODES=['Remote','Hybrid','On-site'];
+const EDU=['10th','12th','Diploma',"Bachelor's","Master's",'Doctorate'];
+const CITIES=['Ahmedabad','Bengaluru','Bhopal','Chennai','Delhi','Hyderabad','Indore','Jaipur','Kolkata','Mumbai','Nagpur','Pune'];
+
+function seed(){
+ const co=(id,name,industry,city,about,services,roles,acc)=>({id,name,industry,city,about,services,roles,acc,website:'',sample:true});
+ const companies=[
+  co('c1','Northlight Digital','Information technology','Pune','A product studio that builds web and mobile apps with accessibility testing in every release.','Paid onboarding buddy, accessibility training for all managers.','Front-end developer, QA tester',[ACC[0],ACC[3],ACC[4],ACC[5],ACC[7],ACC[9]]),
+  co('c2','Saral Finance','Financial services','Mumbai','A lending-operations company with step-free offices and structured career paths.','Workplace accessibility audit, transport reimbursement.','Data analyst, Accounts associate',[ACC[1],ACC[4],ACC[5],ACC[8],ACC[0]]),
+  co('c3','Harit Foods','Food processing','Nagpur','A packaged-foods maker investing in inclusive shop-floor and office roles.','Visual safety alarms, interpreter at induction and reviews.','Quality assistant, Inventory coordinator',[ACC[1],ACC[2],ACC[5],ACC[6]]),
+  co('c4','Sanket Support Co.','Customer experience','Bengaluru','Chat and email support teams that work mostly in writing.','Text-first communication, flexible shifts.','Support associate, Content writer',[ACC[9],ACC[3],ACC[4],ACC[5],ACC[0],ACC[6]])];
+ const job=(id,companyId,title,min,max,vac,edu,skills,mode,city,days,acc,desc)=>({id,companyId,title,min,max,vac,edu,skills,mode,city,deadline:isoIn(days),acc,desc,published:true});
+ const jobs=[
+  job('j1','c1','Front-end Developer',450000,800000,3,"Bachelor's",'HTML, CSS, JavaScript, Accessibility','Remote','Pune',40,[ACC[0],ACC[3],ACC[4],ACC[7]],'Build and maintain accessible interfaces with a small product team.'),
+  job('j2','c1','Accessibility QA Tester',350000,550000,2,'Diploma','Software testing, Screen readers, Communication','Hybrid','Pune',30,[ACC[0],ACC[4],ACC[5],ACC[7]],'Test releases with keyboard and screen readers and report issues clearly.'),
+  job('j3','c2','Junior Data Analyst',400000,650000,4,"Bachelor's",'Excel, SQL, Data analysis, Communication','Hybrid','Mumbai',25,[ACC[1],ACC[4],ACC[8],ACC[0]],'Prepare weekly reports and dashboards for the operations team.'),
+  job('j4','c2','Accounts Associate',300000,450000,2,"Bachelor's",'Accounting, Excel, Tally','On-site','Mumbai',20,[ACC[1],ACC[5],ACC[8]],'Handle invoices, reconciliations and vendor queries.'),
+  job('j5','c3','Quality Assistant',240000,360000,5,'12th','Quality checks, Record keeping, Teamwork','On-site','Nagpur',35,[ACC[1],ACC[2],ACC[5],ACC[6]],'Check packaged goods against specifications and record results.'),
+  job('j6','c3','Inventory Coordinator',280000,420000,2,'Diploma','Excel, Inventory management, Record keeping','On-site','Nagpur',45,[ACC[1],ACC[5],ACC[6]],'Track stock movement and coordinate with dispatch.'),
+  job('j7','c4','Chat Support Associate',260000,400000,10,'12th','Communication, Typing, Problem solving','Remote','Bengaluru',50,[ACC[9],ACC[3],ACC[4],ACC[5],ACC[0]],'Help customers over chat and email. No voice calls required.'),
+  job('j8','c4','Content Writer',320000,500000,2,"Bachelor's",'Writing, Editing, Research','Remote','Bengaluru',28,[ACC[9],ACC[4],ACC[5],ACC[6]],'Write help articles in plain language.')];
+ const cand=(id,name,city,salary,mode,edu,skills,acc)=>({id,name,city,salary,mode,edu,skills,acc,visible:true,sample:true,email:'sample@saksham.example'});
+ const candidates=[
+  cand('s1','Aarav Mehta','Pune',600000,'Remote',"Bachelor's",'HTML, CSS, JavaScript, Accessibility, Software testing',[ACC[0],ACC[4]]),
+  cand('s2','Priya Nair','Mumbai',500000,'Hybrid',"Bachelor's",'Excel, SQL, Data analysis, Communication, Accounting',[ACC[1],ACC[8]]),
+  cand('s3','Imran Shaikh','Nagpur',300000,'On-site','Diploma','Quality checks, Record keeping, Excel, Teamwork, Inventory management',[ACC[2],ACC[5]]),
+  cand('s4','Meera Das','Bengaluru',360000,'Remote',"Bachelor's",'Writing, Editing, Communication, Typing, Research, Problem solving',[ACC[9],ACC[3]])];
+ const d={v:2,users:[],companies,jobs,candidates,apps:[],saved:{},messages:{},interviews:[],resumes:{}};
+ d.synced=snapshot(d);return d;
+}
+
+/* ========== B2. Google Sheets sync ========== */
+/* Paste your Apps Script web app URL (ends in /exec) between the quotes, or add it on the Data connection page. */
+const SHEETS_URL='https://script.google.com/macros/s/AKfycbxKSwKfNvZe5HJ4WIq8AGs8VXAP6_l9Tk_8CUEu4IDV5Y-gIA2ZeU-x2jZJs_vgM1BZ/exec';
+/* Only these columns ever leave the browser. No passwords, disability details, accommodations needed, photos, resumes or chat. */
+const COLS={
+ Accounts:['id','role','name','email'],
+ Companies:['id','name','industry','city','about','services','roles','website','acc','sample'],
+ Jobs:['id','companyId','title','min','max','vac','edu','skills','mode','city','deadline','acc','desc','published'],
+ Candidates:['id','name','city','salary','mode','edu','skills','visible','sample'],
+ Applications:['id','jobId','candId','date','status'],
+ Interviews:['id','jobId','candId','date','time','format']};
+const DBKEY={Accounts:'users',Companies:'companies',Jobs:'jobs',Candidates:'candidates',Applications:'apps',Interviews:'interviews'};
+const encode=(tab,o)=>Object.fromEntries(COLS[tab].map(k=>[k,k==='acc'?(o.acc||[]).join('; '):k==='visible'||k==='sample'||k==='published'?(o[k]?'TRUE':'FALSE'):String(o[k]??'')]));
+/* The Sheet can be edited by others, so strip characters that could inject markup. */
+const clean=v=>String(v??'').replace(/[<>"`]/g,'');
+function decode(tab,row){const o={};for(const k of COLS[tab]){const v=clean(row[k]);
+  o[k]=k==='acc'?v.split(';').map(x=>x.trim()).filter(Boolean):['visible','sample','published'].includes(k)?v.toUpperCase()==='TRUE':['min','max','vac','salary'].includes(k)?(+v||''):k==='id'||k==='companyId'||k==='jobId'||k==='candId'?v.replace(/[^\w-]/g,''):v}
+ return o}
+function records(d){const out={};for(const tab in COLS)for(const o of d[DBKEY[tab]]){
+  if(tab==='Accounts'&&o.demo)continue;
+  if(tab==='Candidates'&&!o.visible&&!d.apps.some(a=>a.candId===o.id)&&!(d.synced&&d.synced['Candidates:'+o.id]))continue;
+  out[tab+':'+o.id]={tab,row:encode(tab,o)}}
+ return out}
+const snapshot=d=>Object.fromEntries(Object.entries(records(d)).map(([k,v])=>[k,JSON.stringify(v.row)]));
+
+/* ========== C. Storage and session ========== */
+const KEY='saksham_v2';
+let memory=null, volatile=false;
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v===2)return d}catch(e){volatile=true}return memory||seed()}
+let db=load();
+function persist(){memory=db;try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){toast('Browser storage is full or blocked. This change will be lost on reload.');return false}}
+function save(){const ok=persist();push();return ok}
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let session=null;try{session=sessionStorage.getItem('saksham_session')}catch(e){}
+const me=()=>db.users.find(u=>u.id===session);
+const setSession=id=>{session=id;try{id?sessionStorage.setItem('saksham_session',id):sessionStorage.removeItem('saksham_session')}catch(e){}};
+/* Demo-only scrambling so passwords are not stored as typed. This is NOT security. */
+const scramble=(s,salt)=>{let h=2166136261;for(const c of salt+s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(16)};
+
+/* ========== D. Matching engine ========== */
+const WEIGHTS={skills:35,education:10,salary:20,mode:10,location:10,accommodations:15};
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9+#]/g,'');
+function match(c,j){
+ const parts=[];const add=(label,key,ratio,why)=>parts.push({label,max:WEIGHTS[key],got:Math.round(WEIGHTS[key]*ratio),why});
+ const have=list(c.skills).map(norm), need=list(j.skills);
+ const hit=need.filter(s=>have.includes(norm(s))), miss=need.filter(s=>!have.includes(norm(s)));
+ add('Skills','skills',need.length?hit.length/need.length:1,need.length?`${hit.length} of ${need.length} required skills${miss.length?'. To add or learn: '+miss.join(', '):''}`:'No specific skills required');
+ const e=EDU.indexOf(c.edu), r=EDU.indexOf(j.edu);
+ add('Qualification','education',r<0||e>=r?1:e===r-1?.5:0,r<0?'Any qualification accepted':e>=r?`Meets the ${j.edu} requirement`:`Role asks for ${j.edu}${c.edu?'':'; add your education'}`);
+ const s=+c.salary||0;
+ add('Salary','salary',!s||s<=j.max?1:Math.max(0,1-(s-j.max)/j.max*2),!s?'No expectation given, so not counted against you':s<=j.max?`Expectation ${inr(s)} fits within ${inr(j.max)}`:`Expectation ${inr(s)} is above the maximum ${inr(j.max)}`);
+ const m=c.mode;
+ add('Work mode','mode',!m||m===j.mode?1:(m==='Hybrid'||j.mode==='Hybrid')?.5:0,!m?'No preference given':m===j.mode?`${j.mode}, as you prefer`:`Role is ${j.mode.toLowerCase()}, preference is ${m.toLowerCase()}`);
+ const same=c.city&&norm(c.city)===norm(j.city);
+ add('Location','location',j.mode==='Remote'||same?1:0,j.mode==='Remote'?'Remote role, location does not matter':same?`Both in ${j.city}`:`Role is in ${j.city}${c.city?', candidate is in '+c.city:''}`);
+ const want=c.acc||[], offered=want.filter(a=>j.acc.includes(a)), not=want.filter(a=>!j.acc.includes(a));
+ add('Accommodations','accommodations',want.length?offered.length/want.length:1,!c.acc?'Not shared online, so not counted against the candidate':!want.length?'No accommodations requested':`${offered.length} of ${want.length} listed by employer${not.length?'. Ask about: '+not.join(', '):''}`);
+ return {score:parts.reduce((a,p)=>a+p.got,0),parts};
+}
+const MATCH_AT=60;
+const company=id=>db.companies.find(c=>c.id===id);
+const jobById=id=>db.jobs.find(j=>j.id===id);
+const candById=id=>db.candidates.find(c=>c.id===id);
+const myCand=()=>candById(session);
+const myCo=()=>db.companies.find(c=>c.id===session);
+const openJobs=()=>db.jobs.filter(j=>j.published&&j.deadline>=isoIn(0)&&company(j.companyId));
+const application=(j,c)=>db.apps.find(a=>a.jobId===j&&a.candId===c);
+const threadKey=(j,c)=>j+'|'+c;
+const connected=(j,c)=>!!(c&&j&&(application(j.id,c.id)||db.messages[threadKey(j.id,c.id)]||match(c,j).score>=MATCH_AT));
+
+/* ========== E. UI helpers ========== */
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.textContent='',4500)}
+const F=(label,name,val='',o={})=>{const id=o.id||'f-'+name,a=`id="${id}" name="${name}" ${o.req?'required aria-required="true"':''} ${o.ac?`autocomplete="${o.ac}"`:''} ${o.hint?`aria-describedby="${id}-h"`:''} ${o.attr||''}`;
+ let c;if(o.area)c=`<textarea ${a}>${esc(val)}</textarea>`;
+ else if(o.opts)c=`<select ${a}><option value="">${o.empty||'Select…'}</option>${o.opts.map(x=>`<option ${x===val?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
+ else c=`<input type="${o.type||'text'}" ${a} value="${esc(val)}">`;
+ if(o.type==='password')c=`<div class="row" style="flex-wrap:nowrap">${c}<button type="button" class="btn alt" data-act="peek" data-id="${id}" aria-pressed="false" aria-label="Show ${label.toLowerCase()}">${ic('eye')}</button></div>`;
+ return `<div class="f ${o.full||o.area?'full':''}"><label for="${id}">${label}${o.req?' <span aria-hidden="true">*</span>':' <span class="mut small">(optional)</span>'}</label>${c}${o.hint?`<span class="small mut" id="${id}-h">${o.hint}</span>`:''}</div>`};
+const checks=(legend,name,opts,sel=[])=>`<fieldset class="full"><legend>${legend}</legend><div class="checks">${opts.map(o=>`<label class="chk"><input type="checkbox" name="${name}" value="${esc(o)}" ${sel.includes(o)?'checked':''}>${esc(o)}</label>`).join('')}</div></fieldset>`;
+const one=(name,label,on)=>`<label class="chk full"><input type="checkbox" name="${name}" id="f-${name}" ${on?'checked':''}><span>${label}</span></label>`;
+const values=form=>{const o={};for(const el of form.elements){if(!el.name||el.type==='file')continue;if(el.type==='checkbox'){if(el.value!=='on'){o[el.name]=o[el.name]||[];if(el.checked)o[el.name].push(el.value)}else o[el.name]=el.checked}else o[el.name]=el.value.trim()}return o};
+function validate(form,extra={}){
+ $$('.err,.errsum',form).forEach(e=>e.remove());const bad=[];
+ for(const el of form.elements){if(!el.name||el.type==='checkbox'&&!extra[el.name])continue;el.removeAttribute('aria-invalid');
+  const v=el.type==='checkbox'?el.checked:el.value.trim();const lab=(form.querySelector(`label[for="${el.id}"]`)?.firstChild?.textContent||el.name).trim();let m='';
+  if(el.required&&!v)m=`Enter ${lab.toLowerCase()}.`;
+  else if(v&&el.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))m='Enter an email such as name@example.com.';
+  else if(v&&el.type==='tel'&&!/^\+?[\d\s-]{10,15}$/.test(v))m='Enter a phone number with 10 to 15 digits.';
+  else if(el.type==='number'&&(el.validity.badInput||v&&+v<+(el.min||0)))m=`Enter a number of ${el.min||0} or more.`;
+  if(!m&&extra[el.name])m=extra[el.name](v,form)||'';
+  if(m){el.setAttribute('aria-invalid','true');const e=document.createElement('span');e.className='err';e.id=el.id+'-e';e.textContent='Error: '+m;(el.closest('.f')||el.parentNode.parentNode).append(e);el.setAttribute('aria-describedby',e.id);bad.push([el,lab,m])}}
+ if(bad.length){const s=document.createElement('div');s.className='errsum full';s.setAttribute('role','alert');s.innerHTML=`<strong>Please fix ${bad.length} ${bad.length>1?'fields':'field'}:</strong><ul>${bad.map(b=>`<li>${esc(b[1])}: ${esc(b[2])}</li>`).join('')}</ul>`;form.prepend(s);bad[0][0].focus()}
+ return !bad.length;
+}
+const empty=(t,href,cta)=>`<div class="card"><p>${t}</p>${href?`<a class="btn sm" href="${href}">${cta}</a>`:''}</div>`;
+const breakdown=m=>`<details><summary>Why ${m.score}% match?</summary><ul class="plain stack small">${m.parts.map(p=>`<li><strong>${p.label}: ${p.got}/${p.max}</strong><br><span class="mut">${esc(p.why)}</span></li>`).join('')}</ul><p class="small mut">Disability type is never collected for matching and never lowers a score.</p></details>`;
+const meter=s=>`<div><div class="row between small"><strong>${s}% match</strong><span>${s>=80?'Strong':s>=MATCH_AT?'Good':'Partial'}</span></div><div class="meter" aria-hidden="true"><i style="width:${s}%"></i></div></div>`;
+function jobCard(j){
+ const c=company(j.companyId), u=me(), cand=u?.role==='seeker'?myCand():null, m=cand&&match(cand,j), ap=cand&&application(j.id,cand.id), sv=cand&&(db.saved[cand.id]||[]).includes(j.id);
+ return `<article class="card stack"><div class="row" style="flex-wrap:nowrap"><span class="mark" aria-hidden="true">${initials(c.name)}</span><div><h3 style="margin:0">${esc(j.title)}</h3><span class="mut small">${esc(c.name)} · ${c.sample?'sample company':'demo listing'}</span></div></div>
+ <div class="row"><span class="tag">${ic('pin')} ${esc(j.city)}</span><span class="tag">${j.mode}</span><span class="tag">${inr(j.min)} – ${inr(j.max)} a year</span><span class="tag">${j.vac} ${j.vac==1?'opening':'openings'}</span></div>
+ <p>${esc(j.desc||c.about)}</p><p class="small"><strong>Skills:</strong> ${esc(j.skills)}<br><strong>Qualification:</strong> ${esc(j.edu||'Any')}<br><strong>Accommodations:</strong> ${esc(j.acc.join(', ')||'Not stated')}<br><strong>Apply by:</strong> ${nice(j.deadline)}</p>
+ ${m?meter(m.score)+breakdown(m):''}
+ <div class="row">${u?.role==='employer'?'':ap?`<span class="tag">✓ Applied · ${ap.status}</span>`:`<button class="btn sm" data-act="apply" data-id="${j.id}" id="apply-${j.id}">Apply<span class="sr"> for ${esc(j.title)}</span></button>`}
+ ${u?.role==='employer'?'':`<button class="btn alt sm" data-act="save" data-id="${j.id}" id="save-${j.id}" aria-pressed="${!!sv}">${ic('save')} ${sv?'Saved':'Save'}<span class="sr"> ${esc(j.title)}</span></button>`}
+ ${cand&&connected(j,cand)?`<a class="btn alt sm" href="#/seeker/messages/${threadKey(j.id,cand.id)}">Message</a><a class="btn alt sm" href="#/seeker/interviews/${threadKey(j.id,cand.id)}">Schedule</a>`:''}</div></article>`;
+}
+
+/* ========== F. Public pages ========== */
+const HERO=`<svg viewBox="0 0 520 500" role="img" aria-label="Illustration of two colleagues working together at a desk; one of them uses a wheelchair.">
+<g fill="none" stroke="var(--line)" stroke-width="1.5"><circle cx="270" cy="240" r="235"/><circle cx="270" cy="240" r="180"/></g>
+<g stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M90 310h350M120 310v135M420 310v135" fill="none"/>
+<circle cx="165" cy="150" r="34" fill="var(--card)"/><path d="M132 142c4-34 60-38 67 2-24 2-44-6-52-18-2 8-7 13-15 16" fill="var(--ink)"/>
+<path d="M135 196q34-16 62 4l22 62 46 24-10 18-58-24-12-32v62h-68z" fill="var(--ink)"/>
+<path d="M122 215v95" fill="none"/>
+<circle cx="154" cy="388" r="58" fill="none"/><circle cx="154" cy="388" r="7" fill="var(--ink)"/><path d="M154 330v116M96 388h116M113 347l82 82M195 347l-82 82" stroke-width="1.5"/>
+<path d="M185 312l62 6 22 100h30" fill="none" stroke-width="14"/>
+<circle cx="385" cy="165" r="33" fill="var(--card)"/><path d="M352 165c-6-52 72-52 67 0l-6 26c-2-24-8-34-16-40-10 10-28 14-45 14" fill="var(--ink)"/>
+<path d="M350 310v-72q4-34 36-34t40 36l4 70z" fill="var(--soft)"/><path d="M360 238l-30 48-38 4" fill="none" stroke-width="12"/>
+<path d="M250 308l14-56h62l-14 56z" fill="var(--card)"/><circle cx="289" cy="280" r="5" fill="var(--ink)"/>
+<path d="M440 310v-32h-24v32M428 278q-22-14-18-38 18 10 18 38q2-34 24-44 6 28-24 44" fill="var(--card)"/></g>
+<circle cx="60" cy="130" r="30" fill="var(--btn)"/><g transform="translate(46 116) scale(1.17)" fill="none" stroke="var(--btnink)" stroke-width="1.8">${P.cal}</g>
+<circle cx="480" cy="92" r="30" fill="var(--card)" stroke="var(--line)"/><g transform="translate(466 78) scale(1.17)" fill="none" stroke="var(--ink)" stroke-width="1.8">${P.chat}</g></svg>`;
+const FEATURES=[['key','Keyboard and screen reader','Every action works without a mouse, with visible focus and clear labels.'],['eye','Readable your way','High contrast, dyslexia-friendly spacing and text up to 150%.'],['mic','Speech tools','Dictate and listen back using your browser’s speech features where supported.'],['access','Accommodations up front','See what each employer offers before you apply.'],['user','You control disclosure','Disability details and photographs are always optional.'],['spark','Explained matching','Every match percentage shows exactly how it was worked out.']];
+const stats=()=>[[db.companies.length,'Companies'],[openJobs().reduce((a,j)=>a+ +j.vac,0),'Open positions'],[db.candidates.length,'Candidate profiles'],[ACC.length,'Accommodation types']];
+const how=()=>`<ol class="steps grid"><li class="card"><h3>Share what matters</h3><p>Add skills, salary, work mode, city and, only if you wish, the accommodations you need.</p></li><li class="card"><h3>See explained matches</h3><p>Compare each role across six criteria, with no hidden scoring.</p></li><li class="card"><h3>Talk and interview</h3><p>Message the employer, pick a time and prepare in an accessible interview room.</p></li></ol>`;
+const searchBar=(q='',loc='')=>`<form class="search" data-form="search" role="search" aria-label="Search jobs" novalidate>
+ <div class="field">${ic('doc')}<div><label for="q">Job title or skill</label><input id="q" name="q" value="${esc(q)}" placeholder="Developer, writing…"></div></div>
+ <div class="field">${ic('pin')}<div><label for="loc">Location</label><select id="loc" name="loc"><option value="">All locations</option>${['Remote',...CITIES].map(c=>`<option ${c===loc?'selected':''}>${c}</option>`).join('')}</select></div></div>
+ <button class="btn" aria-label="Search">${ic('search')}</button></form>`;
+const pages={
+ home:()=>`<div class="wrap"><div class="hero"><div><p class="tagline">Talent has no barriers.</p><h1>Get <b>Hired</b> Without <b>Barriers</b></h1>
+ <p class="mut" style="font-size:1.15rem;max-width:34rem">Saksham connects persons with disabilities with employers who offer accessible work. Search by your skills, salary, location and the support you need.</p>${searchBar()}
+ <div class="row"><a class="btn" href="#/auth/signup/seeker">${ic('user')} I am a Job Seeker</a><a class="btn alt" href="#/auth/signup/employer">${ic('brief')} I am an Employer</a><a class="btn alt" href="#/how">How it works ${ic('arrow')}</a></div></div><div class="art">${HERO}</div></div>
+ <section aria-labelledby="st"><h2 id="st" class="sr">Platform statistics</h2><div class="stats">${stats().map(s=>`<div><strong>${s[0]}</strong><span class="mut">${s[1]}</span></div>`).join('')}</div><p class="small mut" style="text-align:center">Live counts of the sample and demo data stored in this browser.</p></section>
+ <section class="block"><div class="grid"><div class="card entry dark"><h2>I am a Job Seeker</h2><p>Build a profile, get explained matches, prepare with Saksham Coach and create your resume.</p><a class="btn" href="#/auth/signup/seeker">Create candidate account</a></div><div class="card entry"><h2>I am an Employer</h2><p>Describe your accommodations, post vacancies and meet matched candidates.</p><a class="btn" href="#/auth/signup/employer">Create employer account</a></div></div></section>
+ <section class="block"><div class="row between"><h2>Featured inclusive companies</h2><a href="#/companies">View all</a></div><p class="mut">Fictional sample companies for demonstration.</p><div class="grid">${db.companies.filter(c=>c.sample).map(c=>`<article class="card"><span class="mark" aria-hidden="true">${initials(c.name)}</span><h3 style="margin-top:1rem">${esc(c.name)}</h3><p class="mut small">${esc(c.industry)} · ${esc(c.city)}</p><div class="row">${c.acc.slice(0,3).map(a=>`<span class="tag">${a}</span>`).join('')}</div></article>`).join('')}</div></section>
+ <section class="block"><h2>How Saksham works</h2>${how()}</section>
+ <section class="block"><h2>Accessible employment features</h2><div class="grid">${FEATURES.map(f=>`<div class="card"><p style="font-size:1.6rem">${ic(f[0])}</p><h3>${f[1]}</h3><p class="mut">${f[2]}</p></div>`).join('')}</div></section></div>`,
+ jobs:(params)=>{const q=params.get('q')||'',loc=params.get('loc')||'',mode=params.get('mode')||'',acc=params.get('acc')||'';
+  const c=me()?.role==='seeker'?myCand():null;
+  let r=openJobs().filter(j=>{const hay=(j.title+' '+j.skills+' '+company(j.companyId).name+' '+company(j.companyId).industry).toLowerCase();return(!q||q.toLowerCase().split(/\s+/).every(w=>hay.includes(w)))&&(!loc||(loc==='Remote'?j.mode==='Remote':norm(j.city)===norm(loc)||j.mode==='Remote'))&&(!mode||j.mode===mode)&&(!acc||j.acc.includes(acc))});
+  if(c)r.sort((a,b)=>match(c,b).score-match(c,a).score);
+  return `<div class="wrap"><h1 style="margin-top:2rem">Find Jobs</h1><form class="card form" data-form="search" role="search" aria-label="Filter jobs" novalidate>${F('Job title or skill','q',q)}${F('Location','loc',loc,{opts:['Remote',...CITIES],empty:'All locations'})}${F('Work mode','mode',mode,{opts:MODES,empty:'Any'})}${F('Accommodation offered','acc',acc,{opts:ACC,empty:'Any'})}<div class="row full"><button class="btn">${ic('search')} Search</button><a class="btn alt" href="#/jobs">Clear filters</a></div></form>
+  <p role="status" style="margin-top:1.5rem"><strong>${r.length} ${r.length===1?'job':'jobs'} found</strong>${c?', best match first':''}</p>${r.length?`<div class="grid">${r.map(jobCard).join('')}</div>`:empty('No jobs match these filters. Try fewer filters.','#/jobs','Clear filters')}</div>`},
+ companies:()=>`<div class="wrap"><h1 style="margin-top:2rem">For Companies</h1><p class="mut" style="max-width:40rem">Publish roles, state your accommodations and reach candidates matched on skills and needs, not on diagnosis.</p><p><a class="btn" href="#/auth/signup/employer">Register your company</a></p><div class="grid">${db.companies.map(c=>`<article class="card stack"><div class="row"><span class="mark" aria-hidden="true">${initials(c.name)}</span><div><h2 style="font-size:1.2rem;margin:0">${esc(c.name)}</h2><span class="small mut">${esc(c.industry||'Industry not stated')} · ${esc(c.city||'')}${c.sample?' · sample':''}</span></div></div><p>${esc(c.about||'Profile not completed yet.')}</p><p class="small"><strong>Inclusive services:</strong> ${esc(c.services||'Not stated')}<br><strong>Accommodations:</strong> ${esc(c.acc.join(', ')||'Not stated')}</p><p>${openJobs().filter(j=>j.companyId===c.id).length} open role(s)</p></article>`).join('')}</div></div>`,
+ how:()=>`<div class="wrap"><h1 style="margin-top:2rem">How It Works</h1>${how()}<section class="block"><h2>How the match percentage is calculated</h2><div class="card"><ul>${Object.entries(WEIGHTS).map(([k,v])=>`<li><strong>${v} points:</strong> ${k}</li>`).join('')}</ul><p>A score of ${MATCH_AT}% or an application unlocks messaging and interview scheduling. Disability type is never a factor.</p></div></section></div>`,
+ accessibility:()=>`<div class="wrap"><h1 style="margin-top:2rem">Accessibility</h1><div class="split"><div class="card">${settingsUI()}</div><div class="stack"><div class="card"><h2 style="font-size:1.3rem">What we aim for</h2><p>This prototype is designed around WCAG 2.2 AA: semantic structure, keyboard access, visible focus, labelled fields, text error messages and reduced-motion support. It has <strong>not</strong> had a formal audit or testing with disabled users yet.</p></div><div class="card"><h2 style="font-size:1.3rem">Needs a backend or third-party service</h2><ul><li>Video conferencing</li><li>Sign language interpretation</li><li>Real-time captioning of other participants</li><li>Secure accounts and encrypted storage</li><li>Email and SMS notifications</li></ul></div></div></div></div>`,
+ sheets:()=>`<div class="wrap" style="max-width:40rem"><h1 style="margin-top:2rem">Data connection</h1><div class="card"><p role="status"><strong id="syncStatus">${esc(syncStatus)}</strong></p><form class="form" data-form="sheets" novalidate>${F('Apps Script web app URL','url',sheetsUrl(),{type:'url',full:1,hint:'Starts with https://script.google.com/ and ends with /exec. Leave empty to disconnect.'})}<button class="btn full">Save and connect</button></form><p class="small mut" style="margin:1rem 0 0">Use made-up details only: anyone who has this URL can read and change the demo data.</p></div></div>`,
+ privacy:()=>`<div class="wrap"><h1 style="margin-top:2rem">Privacy in this demo</h1><div class="card stack"><p>Accounts, profiles, photographs, resumes and messages are saved in this browser's localStorage. When Google Sheets is connected, names, emails, company and job details, candidate skills, city, salary expectation, applications and interview times are also copied to the team's Sheet. Passwords, disability details, accommodations you need, photographs, resumes and chat are never sent.</p><p>localStorage is <strong>not secure</strong>. Anyone using this browser can read it. Use made-up details and never a real password.</p><p>Speech-to-text is provided by your browser and may send audio to the browser maker's service. It starts only when you press the button.</p><p>Camera preview stays on your screen and is not recorded.</p><button class="btn alt" data-act="wipe">Erase demo data in this browser</button></div></div>`
+};
+
+/* ========== G. Authentication (demo only) ========== */
+function auth(mode,role){
+ if(!['seeker','employer'].includes(role))role='seeker';const up=mode==='signup',emp=role==='employer';
+ return `<div class="wrap" style="max-width:36rem;padding-top:2rem"><h1>${up?'Create your account':'Sign In'}</h1>
+ <p class="note"><strong>Demo authentication.</strong> Sign-in works only in this browser and is not secure. If Google Sheets is connected, your name, email and demo records are copied there. Use made-up details and never a real password.</p>
+ <nav aria-label="Choose your role" class="row" style="margin-bottom:1rem"><a class="btn ${emp?'alt':''}" href="#/auth/${mode}/seeker" ${emp?'':'aria-current="page"'}>${ic('user')} Job seeker</a><a class="btn ${emp?'':'alt'}" href="#/auth/${mode}/employer" ${emp?'aria-current="page"':''}>${ic('brief')} Employer</a></nav>
+ <div class="card"><form class="form" data-form="${mode}" data-role="${role}" novalidate>
+ ${up?F(emp?'Company name':'Full name','name','',{req:1,full:1,ac:emp?'organization':'name'}):''}
+ ${F('Email','email','',{type:'email',req:1,full:1,ac:'email'})}
+ ${F('Password','password','',{type:'password',req:1,full:1,ac:up?'new-password':'current-password',hint:up?'At least 8 characters with a letter and a number.':''})}
+ ${up?F('Confirm password','confirm','',{type:'password',req:1,full:1,ac:'new-password'}):''}
+ <button class="btn full">${up?'Create account':'Sign In'}</button></form>
+ <p style="margin:1rem 0">${up?`Already registered? <a href="#/auth/signin/${role}">Sign in</a>`:`New here? <a href="#/auth/signup/${role}">Create an account</a>`}</p>
+ <button class="btn alt" data-act="demo" data-id="${role}">Explore with a sample ${emp?'employer':'candidate'}</button></div></div>`;
+}
+function demoLogin(role){
+ const id=role==='seeker'?'s1':'c1';
+ if(!db.users.some(u=>u.id===id)){
+  const salt=uid(),name=role==='seeker'?candById(id).name:company(id).name;
+  db.users.push({id,role,name,email:`${role}@demo.saksham.example`,salt,hash:scramble(uid(),salt),demo:true});
+  if(role==='seeker'){const c=candById(id);c.acc=c.acc?.length?c.acc:[ACC[0],ACC[4]];c.email='seeker@demo.saksham.example';c.eduDetail='B.Sc. Computer Science, Sample University, 2025'}
+  save();
+ }
+ setSession(id);const h='#/'+role;location.hash===h?render():(location.hash=h);
+}
+
+/* ========== H. Job seeker dashboard ========== */
+const completion=c=>{const f={'full name':c.name,'email':c.email,'contact number':c.phone,'salary expectation':c.salary,'work mode':c.mode,'education':c.edu,'skills':c.skills,'city':c.city,'resume':c.resume||db.resumes[c.id]};const k=Object.keys(f);return{pct:Math.round(k.filter(x=>f[x]).length/k.length*100),missing:k.filter(x=>!f[x])}};
+const seekerTabs=[['overview','Overview','home'],['profile','Profile','user'],['jobs','Recommended','brief'],['saved','Saved jobs','save'],['applications','Applications','send'],['messages','Messages','chat'],['interviews','Interviews','cal'],['coach','AI Career Coach','spark'],['resume','Resume Builder','doc'],['settings','Accessibility','access']];
+const ranked=c=>openJobs().map(j=>[j,match(c,j).score]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+const seeker={
+ overview:c=>{const p=completion(c),apps=db.apps.filter(a=>a.candId===c.id),iv=upcoming().length;
+  return `<div class="card"><h2 style="font-size:1.3rem">Profile ${p.pct}% complete</h2><div class="meter" role="progressbar" aria-valuenow="${p.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Profile completion"><i style="width:${p.pct}%"></i></div><p style="margin-top:1rem">${p.missing.length?'Still to add: '+p.missing.join(', ')+'. Disability details and photo do not count.':'All set.'}</p><a class="btn sm" href="#/seeker/profile">Edit profile</a></div>
+  <div class="grid">${[[apps.length,'Applications','applications'],[(db.saved[c.id]||[]).length,'Saved jobs','saved'],[iv,'Upcoming interviews','interviews']].map(s=>`<a class="card" href="#/seeker/${s[2]}" style="text-decoration:none"><strong style="font-size:2.5rem;font-weight:400;display:block">${s[0]}</strong>${s[1]}</a>`).join('')}</div>
+  <h2 style="font-size:1.4rem">Top matches</h2><div class="grid">${ranked(c).slice(0,2).map(jobCard).join('')}</div>`},
+ profile:c=>`<form class="card form" data-form="profile" novalidate>
+  ${F('Full name','name',c.name,{req:1,ac:'name'})}${F('Email','email',c.email,{req:1,type:'email',ac:'email'})}
+  ${F('Contact number','phone',c.phone,{type:'tel',ac:'tel'})}${F('Salary expectation (₹ a year)','salary',c.salary,{type:'number',attr:'min="0" step="10000"'})}
+  ${F('Preferred work mode','mode',c.mode,{opts:MODES})}${F('City','city',c.city,{attr:'list="cities"'})}<datalist id="cities">${CITIES.map(x=>`<option>${x}</option>`).join('')}</datalist>
+  ${F('Highest education','edu',c.edu,{opts:EDU})}${F('Educational background','eduDetail',c.eduDetail,{hint:'Course, institution and year'})}
+  ${F('Skills and qualifications','skills',c.skills,{area:1,hint:'Separate with commas, for example: Excel, SQL, Communication'})}
+  <p class="note full">The next fields are <strong>entirely optional</strong>. Leaving them blank never blocks you or lowers a match.</p>
+  ${checks('Preferred accommodations (optional)','acc',ACC,c.acc)}
+  ${F('Disability or accessibility requirements','needs',c.needs,{area:1,hint:'Private. Not used for matching.'})}
+  ${one('share','Show the text above to employers I apply to or message',c.share)}
+  ${one('visible','Let employers see my name, skills, city, salary expectation and accommodations in matched candidates',c.visible)}
+  <fieldset class="full"><legend>Disability-related photograph (optional)</legend><p class="small" id="photo-info">You may keep a photograph for your own records, for example of equipment you use. It is stored only in this browser, is never shown to employers and is never used for matching. You can remove it at any time.</p>
+  ${one('consent','I understand this and consent to storing the photograph on this device',!!c.photo)}
+  <label for="f-photo">Choose image (max 500 KB)</label><input type="file" id="f-photo" name="photo" accept="image/*" aria-describedby="photo-info">
+  ${c.photo?`<p><img src="${esc(c.photo)}" alt="Your saved private photograph" style="max-width:10rem;border-radius:12px;display:block;margin:.6rem 0"><button type="button" class="btn alt sm" data-act="rm" data-id="photo">Remove photograph</button></p>`:''}</fieldset>
+  <fieldset class="full"><legend>Resume file (optional)</legend><label for="f-file">PDF or Word, max 1 MB</label><input type="file" id="f-file" name="file" accept=".pdf,.doc,.docx">
+  ${c.resume?`<p class="row">Saved: <a href="${esc(c.resume.data)}" download="${esc(c.resume.name)}">${esc(c.resume.name)}</a><button type="button" class="btn alt sm" data-act="rm" data-id="resume">Remove resume file</button></p>`:''}</fieldset>
+  <button class="btn full">Save profile</button></form>`,
+ jobs:c=>`<p class="mut">Ranked by match with your profile.</p><div class="grid">${ranked(c).map(jobCard).join('')||empty('No open jobs right now.')}</div>`,
+ saved:c=>{const s=(db.saved[c.id]||[]).map(jobById).filter(j=>j&&company(j.companyId));return s.length?`<div class="grid">${s.map(jobCard).join('')}</div>`:empty('You have not saved any jobs yet.','#/seeker/jobs','See recommendations')},
+ applications:c=>{const a=db.apps.filter(a=>a.candId===c.id);return a.length?a.map(a=>{const j=jobById(a.jobId);return`<div class="card row between"><div><h3>${esc(j.title)}</h3><p style="margin:0">${esc(company(j.companyId).name)} · applied ${nice(a.date)}</p><span class="tag">Status: ${a.status}</span></div><div class="row"><a class="btn sm" href="#/seeker/messages/${threadKey(j.id,c.id)}">Message</a><a class="btn alt sm" href="#/seeker/interviews/${threadKey(j.id,c.id)}">Schedule</a><button class="btn alt sm" data-act="withdraw" data-id="${a.id}">Withdraw</button></div></div>`}).join(''):empty('No applications yet.','#/seeker/jobs','Find a role')},
+ messages:(c,arg)=>messagesUI(arg),
+ interviews:(c,arg)=>interviewsUI(arg),
+ coach:()=>coachUI(),
+ resume:c=>resumeUI(c),
+ settings:()=>`<div class="card">${settingsUI()}</div>`
+};
+
+/* ========== I. Employer dashboard ========== */
+const empTabs=[['overview','Overview','home'],['profile','Company profile','brief'],['post','Post a vacancy','plus'],['manage','Manage vacancies','doc'],['candidates','Matched candidates','users'],['messages','Messages','chat'],['interviews','Interviews','cal'],['settings','Accessibility','access']];
+const myJobs=()=>db.jobs.filter(j=>j.companyId===session);
+/* Employers see only consenting profiles and people who applied or wrote to them. */
+const visibleTo=(j)=>db.candidates.filter(c=>c.visible||application(j.id,c.id)||db.messages[threadKey(j.id,c.id)]).map(c=>({c,m:match(c,j)})).filter(x=>x.m.score>=MATCH_AT||application(j.id,x.c.id)||db.messages[threadKey(j.id,x.c.id)]).sort((a,b)=>b.m.score-a.m.score);
+function jobForm(j,co){const v=j||{city:co.city,acc:co.acc,vac:1};
+ return `<form class="card form" data-form="job" data-id="${j?j.id:''}" novalidate>${F('Job role title','title',v.title,{req:1})}${F('Number of vacancies','vac',v.vac,{req:1,type:'number',attr:'min="1" step="1"'})}
+ ${F('Minimum salary (₹ a year)','min',v.min,{req:1,type:'number',attr:'min="0" step="10000"'})}${F('Maximum salary (₹ a year)','max',v.max,{req:1,type:'number',attr:'min="0" step="10000"'})}
+ ${F('Required qualification','edu',v.edu,{opts:EDU,empty:'Any qualification'})}${F('Work mode','mode',v.mode,{req:1,opts:MODES})}
+ ${F('City','city',v.city,{req:1})}${F('Application deadline','deadline',v.deadline,{req:1,type:'date',attr:`min="${isoIn(0)}"`})}
+ ${F('Required skills','skills',v.skills,{req:1,full:1,hint:'Separate with commas'})}${F('Role description','desc',v.desc,{area:1})}
+ ${checks('Accommodations available for this role','acc',ACC,v.acc)}
+ <div class="row full"><button class="btn" value="publish">${j?'Save and publish':'Publish vacancy'}</button><button class="btn alt" value="draft">Save as draft</button></div></form>`}
+const employer={
+ overview:co=>`${co.about?'':`<div class="card"><h2 style="font-size:1.3rem">Complete your company profile</h2><p>Candidates want to know who you are and what support you offer.</p><a class="btn sm" href="#/employer/profile">Complete profile</a></div>`}<div class="grid">${[[myJobs().filter(j=>j.published).length,'Published vacancies','manage'],[db.apps.filter(a=>myJobs().some(j=>j.id===a.jobId)).length,'Applications received','candidates'],[upcoming().length,'Upcoming interviews','interviews']].map(s=>`<a class="card" href="#/employer/${s[2]}" style="text-decoration:none"><strong style="font-size:2.5rem;font-weight:400;display:block">${s[0]}</strong>${s[1]}</a>`).join('')}</div><p><a class="btn" href="#/employer/post">${ic('plus')} Post a vacancy</a></p>`,
+ profile:co=>`<form class="card form" data-form="company" novalidate>${F('Company name','name',co.name,{req:1})}${F('Industry','industry',co.industry,{req:1})}${F('City','city',co.city,{req:1})}${F('Website','website',co.website,{type:'url',hint:'For example https://example.com'})}${F('Company background and description','about',co.about,{area:1,req:1})}${F('Inclusive employment services','services',co.services,{area:1})}${F('Available job roles','roles',co.roles,{full:1,hint:'Separate with commas'})}${checks('Accessibility accommodations offered','acc',ACC,co.acc)}<button class="btn full">Save company profile</button></form>`,
+ post:co=>jobForm(null,co),
+ manage:(co,id)=>{const e=id&&jobById(id);if(e&&e.companyId===co.id)return `<p><a href="#/employer/manage">← All vacancies</a></p>${jobForm(e,co)}`;
+  return myJobs().length?myJobs().map(j=>`<div class="card row between"><div><h3>${esc(j.title)}</h3><p style="margin:0">${esc(j.city)} · ${j.mode} · ${inr(j.min)} – ${inr(j.max)} · ${j.vac} vacancies · by ${nice(j.deadline)}</p><span class="tag">${j.deadline<isoIn(0)?'Closed: deadline passed':j.published?'✓ Published':'Draft'}</span></div><div class="row"><a class="btn sm" href="#/employer/manage/${j.id}">Edit</a><button class="btn alt sm" data-act="toggle" data-id="${j.id}" id="tg-${j.id}">${j.published?'Unpublish':'Publish'}</button><button class="btn alt sm" data-act="delJob" data-id="${j.id}">Delete</button></div></div>`).join(''):empty('No vacancies yet.','#/employer/post','Post your first vacancy')},
+ candidates:co=>myJobs().length?myJobs().map(j=>`<section><h2 style="font-size:1.3rem">${esc(j.title)}</h2><div class="grid">${visibleTo(j).map(({c,m})=>{const a=application(j.id,c.id);return`<article class="card stack"><div class="row"><span class="mark" aria-hidden="true">${initials(c.name)}</span><div><h3 style="margin:0">${esc(c.name)}</h3><span class="small mut">${esc(c.city||'City not given')} · ${c.sample?'sample profile':'demo account'}</span></div></div>${meter(m.score)}${breakdown(m)}
+  <p class="small"><strong>Skills:</strong> ${esc(c.skills||'Not given')}<br><strong>Education:</strong> ${esc(c.eduDetail||c.edu||'Not given')}<br><strong>Accommodations:</strong> ${esc(c.acc?c.acc.join(', ')||'None requested':'Not shared online')}${c.share&&c.needs?`<br><strong>Shared by candidate:</strong> ${esc(c.needs)}`:''}${a&&c.resume?`<br><strong>Resume:</strong> <a href="${esc(c.resume.data)}" download="${esc(c.resume.name)}">${esc(c.resume.name)}</a>`:''}</p>
+  ${a?`<div class="f"><label for="st-${a.id}">Application status</label><select id="st-${a.id}" data-change="status" data-id="${a.id}">${['Submitted','Shortlisted','Interview','Offered','Not selected'].map(s=>`<option ${s===a.status?'selected':''}>${s}</option>`).join('')}</select></div>`:'<span class="tag">Matched, not yet applied</span>'}
+  <div class="row"><a class="btn sm" href="#/employer/messages/${threadKey(j.id,c.id)}">Message</a><a class="btn alt sm" href="#/employer/interviews/${threadKey(j.id,c.id)}">Schedule interview</a></div></article>`}).join('')||empty('No candidate has reached '+MATCH_AT+'% for this role yet.')}</div></section>`).join(''):empty('Post a vacancy to see matched candidates.','#/employer/post','Post a vacancy'),
+ messages:(co,arg)=>messagesUI(arg),
+ interviews:(co,arg)=>interviewsUI(arg),
+ settings:()=>`<div class="card">${settingsUI()}</div>`
+};
+
+/* ========== J. Messages and interviews ========== */
+function threads(){
+ const u=me(),jobs=u.role==='seeker'?db.jobs.filter(j=>company(j.companyId)):myJobs(),out=[];
+ for(const j of jobs){const cs=u.role==='seeker'?[myCand()]:visibleTo(j).map(x=>x.c);for(const c of cs)if(connected(j,c)){const k=threadKey(j.id,c.id);out.push({k,j,c,label:(u.role==='seeker'?company(j.companyId).name:c.name)+' — '+j.title,has:!!(db.messages[k]||application(j.id,c.id))})}}
+ return out.sort((a,b)=>b.has-a.has);
+}
+const myThread=k=>threads().find(t=>t.k===k);
+const bubbles=k=>(db.messages[k]||[]).map(m=>`<div class="msg ${m.from===me().role?'me':''}"><small>${m.from===me().role?'You':m.from==='seeker'?'Candidate':'Employer'} · ${esc(m.at)}</small>${esc(m.text)}</div>`).join('')||'<p class="mut">No messages yet. Say hello.</p>';
+const chatBox=(k,label)=>`<div class="chat" id="chatlog" role="log" aria-label="Conversation: ${esc(label)}" tabindex="0">${bubbles(k)}</div>
+ <form class="row" data-form="chat" data-id="${k}" style="margin-top:.8rem;flex-wrap:nowrap" novalidate><label for="chatInput" class="sr">Your message</label><input id="chatInput" name="text" placeholder="Type a message" autocomplete="off"><button class="btn">${ic('send')} Send</button></form>
+ <div class="row" style="margin-top:.6rem"><button class="btn alt sm" data-act="dictate" data-id="chatInput" id="dict-chat" aria-pressed="false">${ic('mic')} Speech-to-text</button><button class="btn alt sm" data-act="readLast" data-id="${k}">Read last message aloud</button></div>`;
+function messagesUI(arg){
+ const all=threads();if(!all.length)return empty('Messaging opens once you have a match of '+MATCH_AT+'% or an application.',me().role==='seeker'?'#/seeker/jobs':'#/employer/post',me().role==='seeker'?'Find matches':'Post a vacancy');
+ const cur=all.find(t=>t.k===arg)||all[0],base=`#/${me().role}/messages/`;
+ return `<div class="card"><div class="f"><label for="thread">Conversation</label><select id="thread" data-change="thread" data-base="${base}">${all.map(t=>`<option value="${t.k}" ${t.k===cur.k?'selected':''}>${esc(t.label)}</option>`).join('')}</select></div><h2 style="font-size:1.2rem;margin-top:1rem">${esc(cur.label)}</h2>${chatBox(cur.k,cur.label)}<p class="small mut" style="margin:.8rem 0 0">Demo: messages stay in this browser. To reply, sign in as the other side (a second tab works). Sample profiles do not reply.</p></div>`;
+}
+const mine=i=>me()?.role==='seeker'?i.candId===session:jobById(i.jobId)?.companyId===session;
+const upcoming=()=>db.interviews.filter(i=>mine(i)&&i.date>=isoIn(0)&&jobById(i.jobId)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+const who=i=>me().role==='seeker'?company(jobById(i.jobId).companyId).name:candById(i.candId)?.name||'Candidate';
+function interviewsUI(arg){
+ const all=threads(),up=upcoming();
+ return `<h2 style="font-size:1.4rem">Upcoming interviews</h2>${up.map(i=>`<div class="card row between"><div><h3>${esc(who(i))} — ${esc(jobById(i.jobId).title)}</h3><p style="margin:0">${nice(i.date)} at ${esc(i.time)} (your local time) · ${esc(i.format)}${i.interp?'<br>Sign language interpreter requested (not booked: needs an interpreter service)':''}${i.notes?'<br>Notes: '+esc(i.notes):''}</p></div><div class="row"><a class="btn sm" href="#/room/${i.id}">Open interview room</a><button class="btn alt sm" data-act="cancelIv" data-id="${i.id}">Cancel interview</button></div></div>`).join('')||empty('No interviews scheduled.')}
+ ${all.length?`<form class="card form" data-form="interview" novalidate><h2 class="full" style="font-size:1.3rem;margin:0">Schedule an interview</h2>
+ <div class="f full"><label for="f-thread">With <span aria-hidden="true">*</span></label><select id="f-thread" name="thread" required>${all.map(t=>`<option value="${t.k}" ${t.k===arg?'selected':''}>${esc(t.label)}</option>`).join('')}</select></div>
+ ${F('Date','date','',{req:1,type:'date',attr:`min="${isoIn(0)}"`})}${F('Time','time','',{req:1,type:'time'})}
+ ${F('Format','format','Video',{req:1,opts:['Video','Text chat','In person']})}${F('Notes or access requests','notes','')}
+ ${one('interp','Request a sign language interpreter (recorded only; booking needs a third-party service)')}
+ <button class="btn full">Schedule interview</button></form>`:empty('You can schedule once you have a match or application.')}`;
+}
+function room(id){
+ const i=db.interviews.find(x=>x.id===id);if(!i||!jobById(i.jobId)||!mine(i))return `<div class="wrap">${empty('This interview room is not available. Sign in to the account that scheduled it.','#/auth/signin/seeker','Sign In')}</div>`;
+ const k=threadKey(i.jobId,i.candId),j=jobById(i.jobId);
+ return `<div class="wrap" style="padding-top:2rem"><p><a href="#/${me().role}/interviews">← Leave room</a></p><h1>Interview room</h1><p>${esc(who(i))} · ${esc(j.title)} · ${nice(i.date)} ${esc(i.time)}</p>
+ <p class="note"><strong>Prototype.</strong> Nobody else is connected. Video calls, sign language interpretation and captioning of other people need a backend or third-party service.</p>
+ <div class="split"><div class="stack"><div class="video" id="video"><p><strong>Video conferencing</strong><br>Integration required</p></div>
+ <div class="row"><button class="btn alt sm" data-act="camera" id="camBtn" aria-pressed="false">Preview my camera</button><button class="btn alt sm" data-act="interp" data-id="${i.id}" id="interpBtn" aria-pressed="${!!i.interp}">${i.interp?'Interpreter requested':'Request sign language interpreter'}</button></div>
+ <div class="card"><h2 style="font-size:1.1rem">Live captions of your microphone</h2><p class="small mut">Uses browser speech recognition, which may send audio to your browser maker. Captions only what your microphone hears.</p><button class="btn sm" data-act="captions" id="capBtn" aria-pressed="false">${ic('mic')} Start live captions</button><div class="captions" id="captions" aria-live="polite">Captions are off.</div></div>
+ <div class="card"><label for="tts">Text-to-speech: type what you want spoken</label><textarea id="tts"></textarea><div class="row" style="margin-top:.6rem"><button class="btn sm" data-act="speakBox">Speak aloud</button><button class="btn alt sm" data-act="hush">Stop speaking</button></div></div></div>
+ <div class="stack"><div class="card"><h2 style="font-size:1.1rem">Chat</h2>${chatBox(k,'interview chat')}</div><div class="card">${settingsUI()}</div></div></div></div>`;
+}
+
+/* ========== K. Saksham Coach (predefined responses, no API) ========== */
+const TOPICS=[
+ ['Interview preparation',/interview|question|hr round/,'Prepare three short stories using Situation, Action, Result. Practise "Tell me about yourself" in under 90 seconds: what you do, one achievement, why this role.\n\nYou do not have to disclose a disability. If you need an adjustment for the interview, ask for the adjustment itself, for example: "Could I have captions or questions in writing?"'],
+ ['Resume improvement',/resume|cv\b|biodata/,'Keep it to one or two pages. Start bullets with an action verb and add a result: "Reconciled 120 invoices a week with fewer errors." Put skills that match the job advert near the top, use clear headings and avoid text inside images. The Resume Builder tab follows this layout.'],
+ ['Job search advice',/job search|find (a )?job|apply|application|reject/,'Pick two or three target roles. Each week, apply to a few well-matched jobs and tailor the top of your resume to each. Open "Why this match?" to see gaps you can close. Track replies and follow up politely after a week. A rejection is common and says little about your ability.'],
+ ['Professional communication',/email|communicat|message|talk|follow.?up|accommodation|disclos/,'Be brief, specific and polite. Sample accommodation request:\n\n"I am looking forward to the interview. To take part fully, I would be grateful for [adjustment]. Please let me know if this can be arranged."\n\nAfter an interview, send a two-line thank-you within a day.'],
+ ['Confidence and workplace preparation',/confiden|nervous|anxi|scared|afraid|first day|workplace|office/,'Nerves are normal. Rehearse aloud once or twice and note three things you do well. Before day one, check the route or remote login, the tools you need and your accommodations. In week one, ask who to approach for help and write down instructions.'],
+ ['Career guidance',/career|guidance|path|skill|learn|course|which role|future/,'Start from what you enjoy and already do well, then compare it with the skills listed on real adverts. Choose one missing skill, learn it through a small project and add that project to your resume.']];
+let chatLog=[{bot:1,text:'Hello, I am Saksham Coach, a demo assistant with prepared answers. Choose a topic or type a question.'}];
+function coachReply(q){
+ const t=q.toLowerCase();
+ if(/suicid|kill myself|self.?harm|end my life|want to die/.test(t))return 'I am really glad you said something. I am only a demo and cannot support you properly with this. Please contact Tele-MANAS now on 14416 (free, India), or 112 if you are in immediate danger, and tell someone near you.';
+ const x=TOPICS.find(x=>x[1].test(t));if(!x)return 'I only have prepared answers on: '+TOPICS.map(x=>x[0].toLowerCase()).join(', ')+'. Try one of those topics.';
+ const c=myCand();let extra='';
+ if(c&&/Career|Job search/.test(x[0])){const top=ranked(c)[0];if(top){const miss=list(top.skills).filter(s=>!list(c.skills).map(norm).includes(norm(s)));extra=`\n\nFrom your profile: your closest match is ${top.title} (${match(c,top).score}%).${miss.length?' A skill to build: '+miss[0]+'.':''}`}}
+ return x[2]+extra;
+}
+const coachUI=()=>`<div class="card"><h2 style="font-size:1.3rem">Saksham Coach <span class="tag">Demo assistant</span></h2><p class="small mut">Prepared responses that run in your browser. No AI service is connected and nothing is sent anywhere.</p>
+ <div class="row" style="margin-bottom:.8rem" role="group" aria-label="Topics">${TOPICS.map((t,n)=>`<button class="btn alt sm" id="topic-${n}" data-act="ask" data-id="${t[0]}">${t[0]}</button>`).join('')}</div>
+ <div class="chat" id="chatlog" role="log" aria-label="Conversation with Saksham Coach" tabindex="0">${chatLog.map(m=>`<div class="msg ${m.bot?'':'me'}"><small>${m.bot?'Saksham Coach':'You'}</small>${esc(m.text)}</div>`).join('')}</div>
+ <form class="row" data-form="coach" style="margin-top:.8rem;flex-wrap:nowrap" novalidate><label class="sr" for="coachInput">Ask Saksham Coach</label><input id="coachInput" name="text" placeholder="Ask about interviews, resumes…" autocomplete="off"><button class="btn">Ask</button></form>
+ <div class="row" style="margin-top:.6rem"><button class="btn alt sm" data-act="dictate" data-id="coachInput" id="dict-coach" aria-pressed="false">${ic('mic')} Speech-to-text</button><button class="btn alt sm" data-act="readCoach">Read last answer aloud</button><button class="btn alt sm" data-act="hush">Stop speaking</button></div></div>`;
+function ask(q){if(!q)return;chatLog.push({text:q},{bot:1,text:coachReply(q)});render()}
+
+/* ========== L. Resume builder ========== */
+const fromProfile=c=>({name:c.name||'',email:c.email||'',phone:c.phone||'',city:c.city||'',headline:'',summary:'',education:c.eduDetail||c.edu||'',skills:c.skills||'',work:'',certs:''});
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function preview(r){
+ const sec=(t,h)=>h?`<h3>${t}</h3>${h}`:'',ul=s=>lines(s).length?`<ul>${lines(s).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+ return `<h2>${esc(r.name||'Your name')}</h2><p>${esc(r.headline)}</p><p>${[r.email,r.phone,r.city].filter(Boolean).map(esc).join('  ·  ')}</p>
+ ${sec('Summary',r.summary&&`<p>${esc(r.summary)}</p>`)}${sec('Work experience',ul(r.work))}${sec('Education',ul(r.education))}${sec('Skills',list(r.skills).length&&`<p>${list(r.skills).map(esc).join(' · ')}</p>`||'')}${sec('Certifications',ul(r.certs))}`;
+}
+function resumeUI(c){
+ const r=db.resumes[c.id]||fromProfile(c);
+ return `<div class="split"><form class="card form noprint" data-form="resume" id="resumeForm" novalidate><h2 class="full" style="font-size:1.3rem;margin:0">Resume Builder</h2>
+ ${F('Full name','name',r.name,{req:1})}${F('Professional title','headline',r.headline)}${F('Email','email',r.email,{req:1,type:'email'})}${F('Phone','phone',r.phone,{type:'tel'})}${F('City','city',r.city,{full:1})}
+ ${F('Professional summary','summary',r.summary,{area:1})}${F('Education','education',r.education,{area:1,hint:'One entry per line'})}${F('Skills','skills',r.skills,{area:1,hint:'Separate with commas'})}${F('Work experience','work',r.work,{area:1,hint:'One entry per line: role, organisation, dates, result'})}${F('Certifications','certs',r.certs,{area:1,hint:'One per line'})}
+ <div class="row full"><button class="btn">Save resume</button><button type="button" class="btn alt" data-act="print">Print / Save as PDF</button><button type="button" class="btn alt" data-act="refill">Reload from profile</button></div><p class="small mut full">To save a PDF, choose “Save as PDF” in the print window.</p></form>
+ <section aria-label="Resume preview"><div class="resume" id="preview">${preview(r)}</div></section></div>`;
+}
+
+/* ========== M. Display settings and speech ========== */
+const prefs=Object.assign({fs:100,hc:false,dys:false,still:false,ul:false},store.get('saksham_prefs',{}));
+function applyPrefs(){const h=document.documentElement;h.style.setProperty('--fs',prefs.fs/100);['hc','dys','still','ul'].forEach(k=>h.classList.toggle(k,!!prefs[k]));store.set('saksham_prefs',prefs)}
+const OPT=[['hc','High contrast'],['dys','Dyslexia-friendly font'],['still','Reduce motion'],['ul','Underline all links']];
+function settingsUI(){return `<div class="settings"><h2 style="font-size:1.2rem">Display and reading</h2><p><strong>Text size: <span class="fsv">${prefs.fs}%</span></strong></p><div class="row" role="group" aria-label="Text size"><button class="btn alt sm" data-act="fs" data-id="-10" aria-label="Decrease text size">A−</button><button class="btn alt sm" data-act="fs" data-id="0">Reset</button><button class="btn alt sm" data-act="fs" data-id="10" aria-label="Increase text size">A+</button></div>
+ <div class="row" style="margin:1rem 0">${OPT.map(o=>`<button class="btn alt sm" data-act="pref" data-id="${o[0]}" aria-pressed="${!!prefs[o[0]]}">${o[1]}: <span class="st">${prefs[o[0]]?'on':'off'}</span></button>`).join('')}</div>
+ <div class="row"><button class="btn alt sm" data-act="readPage">Read this page aloud</button><button class="btn alt sm" data-act="hush">Stop speaking</button></div>
+ <p class="small mut" style="margin:.8rem 0 0">The dyslexia option uses OpenDyslexic or Atkinson Hyperlegible if installed, otherwise a wide fallback font with extra spacing.</p></div>`}
+function syncSettings(){$$('.fsv').forEach(e=>e.textContent=prefs.fs+'%');$$('[data-act="pref"]').forEach(b=>{b.setAttribute('aria-pressed',!!prefs[b.dataset.id]);$('.st',b).textContent=prefs[b.dataset.id]?'on':'off'})}
+function speak(text){if(!('speechSynthesis' in window))return toast('Text-to-speech is not supported in this browser.');if(!text?.trim())return toast('There is nothing to read yet.');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-IN';speechSynthesis.speak(u)}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,recBtn=null,stream=null;
+function stopRec(){if(!rec)return;const r=rec;rec=null;r.onend=r.onresult=r.onerror=null;r.abort();if(recBtn){recBtn.setAttribute('aria-pressed','false');if(recBtn.id==='capBtn')recBtn.innerHTML=ic('mic')+' Start live captions'}recBtn=null}
+function listen(btn,onText,continuous){
+ if(rec){const same=recBtn===btn;stopRec();if(same)return false}
+ if(!SR){toast('Speech recognition is not supported in this browser. Try Chrome or Edge, or type instead.');return false}
+ rec=new SR();rec.lang='en-IN';rec.continuous=continuous;rec.interimResults=continuous;recBtn=btn;
+ rec.onresult=e=>onText([...e.results].map(r=>r[0].transcript).join(' '));
+ rec.onerror=e=>{toast(e.error==='not-allowed'?'Microphone permission was not given.':'Speech recognition stopped: '+e.error);stopRec()};
+ rec.onend=()=>stopRec();
+ try{rec.start()}catch(e){stopRec();return false}
+ btn.setAttribute('aria-pressed','true');toast('Listening. Press the button again to stop.');return true;
+}
+function stopMedia(){stopRec();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if('speechSynthesis' in window)speechSynthesis.cancel()}
+
+/* ========== N. Router and rendering ========== */
+let lastPath=null;
+function header(path){
+ const u=me(),nav=[['#/jobs','Find Jobs'],['#/companies','For Companies'],['#/how','How It Works'],['#/accessibility','Accessibility']];
+ $('#bar').innerHTML=`<a class="logo" href="#/" aria-label="SAKSHAM home">${LOGO}</a>
+ <button class="btn alt sm menu" data-act="menu" aria-expanded="false" aria-controls="nav">${ic('menu')} Menu</button>
+ <nav class="main" id="nav" aria-label="Main">${nav.map(n=>`<a href="${n[0]}" ${'#'+path===n[0]?'aria-current="page"':''}>${n[1]}</a>`).join('')}
+ <button class="btn alt sm" data-act="display" aria-haspopup="dialog">${ic('access')} Display</button>
+ ${u?`<a class="btn sm" href="#/${u.role}">Dashboard</a><button class="btn alt sm" data-act="signout">Sign out</button>`:`<a class="btn" href="#/auth/signin/seeker">Sign In</a>`}</nav>`;
+}
+$('#foot').innerHTML=`<div class="wrap"><div class="grid"><div><p class="logo">${LOGO}</p><p class="mut">Talent has no barriers.</p></div>
+<div><h2>Explore</h2><ul class="plain"><li><a href="#/jobs">Find Jobs</a></li><li><a href="#/companies">For Companies</a></li><li><a href="#/how">How It Works</a></li></ul></div>
+<div><h2>Support</h2><ul class="plain"><li><a href="#/accessibility">Accessibility statement</a></li><li><a href="#/privacy">Privacy in this demo</a></li><li><a href="#/sheets">Data connection</a></li></ul></div>
+<div><h2>Contact</h2><ul class="plain"><li><a href="mailto:hello@saksham.example">hello@saksham.example</a></li><li class="mut small">Demo address. Replace with your team's contact.</li></ul></div></div>
+<p class="small mut" style="margin-top:2rem">Student prototype with sample data. Not a live recruitment service.</p></div>`;
+
+function render(){
+ const [rawPath,query='']=(location.hash.slice(1)||'/').split('?'),path=rawPath||'/',seg=path.split('/').filter(Boolean),moved=path!==lastPath;
+ const active=document.activeElement?.id;
+ if(moved)stopMedia();
+ const oldY=scrollY;let html,title='Home';const u=me();
+ if(!seg.length)html=pages.home();
+ else if(seg[0]==='auth'){html=auth(seg[1]==='signup'?'signup':'signin',seg[2]);title=seg[1]==='signup'?'Create account':'Sign In'}
+ else if(seg[0]==='seeker'||seg[0]==='employer'){
+  const role=seg[0];
+  if(!u||u.role!==role){html=auth('signin',role);title='Sign In'}
+  else{const tabs=role==='seeker'?seekerTabs:empTabs,views=role==='seeker'?seeker:employer,tab=tabs.find(t=>t[0]===seg[1])||tabs[0],data=role==='seeker'?myCand():myCo();title=tab[1];
+   html=`<div class="wrap dash"><nav class="side" aria-label="Dashboard">${tabs.map(t=>`<a href="#/${role}/${t[0]}" ${t===tab?'aria-current="page"':''}>${ic(t[2])}${t[1]}</a>`).join('')}</nav><div class="stack"><div class="noprint"><p class="mut" style="margin:0">${esc(data.name)} · ${role==='seeker'?'Job seeker':'Employer'} dashboard</p><h1>${tab[1]}</h1></div>${views[tab[0]](data,seg[2])}</div></div>`}}
+ else if(seg[0]==='room'){html=room(seg[1]);title='Interview room'}
+ else if(pages[seg[0]]){html=pages[seg[0]](new URLSearchParams(query));title={jobs:'Find Jobs',companies:'For Companies',how:'How It Works',accessibility:'Accessibility',privacy:'Privacy',sheets:'Data connection'}[seg[0]]}
+ else{html=`<div class="wrap">${empty('Page not found.','#/','Go home')}</div>`;title='Not found'}
+ formDirty=false;header(path);$('#main').innerHTML=html;document.title=title+' — SAKSHAM';
+ const log=$('#chatlog');if(log)log.scrollTop=log.scrollHeight;
+ if(moved){scrollTo(0,0);if(lastPath!==null){const h=$('#main h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
+ else{scrollTo(0,oldY);const back=active&&document.getElementById(active);(back||(lastPath!==null&&document.activeElement===document.body?$('#main'):null))?.focus({preventScroll:true})}
+ lastPath=path;
+}
+
+/* ========== N2. Sync with Google Sheets ========== */
+const sheetsUrl=()=>store.get('saksham_sheets','')||SHEETS_URL;
+let ready=false,pushing=false,syncing=false,syncStatus='Not connected',formDirty=false;
+function setStatus(t){syncStatus=t;const e=$('#syncStatus');if(e)e.textContent=t}
+const failed=()=>setStatus('Could not reach the Sheet. Changes are kept in this browser and retried.');
+async function push(){
+ const url=sheetsUrl();if(!url||!ready||pushing)return;
+ const cur=records(db),changes=[];
+ for(const k in cur)if(db.synced[k]!==JSON.stringify(cur[k].row))changes.push({k,...cur[k]});
+ for(const k in db.synced)if(!cur[k]){const [tab,id]=k.split(':');changes.push({k,tab,row:{id},deleted:true})}
+ if(!changes.length)return;
+ pushing=true;let ok=false;
+ try{const batch=changes.slice(0,100),res=await(await fetch(url,{method:'POST',body:JSON.stringify({changes:batch})})).json();
+  if(!res.ok)throw 0;
+  for(const c of batch)c.deleted?delete db.synced[c.k]:db.synced[c.k]=JSON.stringify(c.row);
+  persist();ok=true;setStatus('Saved to Google Sheets at '+new Date().toLocaleTimeString('en-IN'))}catch(e){failed()}
+ pushing=false;if(ok)push();
+}
+function merge(data){
+ let changed=false;
+ for(const tab in COLS){if(tab==='Accounts')continue;const arr=db[DBKEY[tab]];
+  for(const row of data[tab]||[]){
+   const o=decode(tab,row),k=tab+':'+o.id;if(!o.id)continue;
+   const i=arr.findIndex(x=>x.id===o.id),local=arr[i];
+   if(!local&&db.synced[k])continue; /* deleted here, not yet sent */
+   if(local&&db.synced[k]&&db.synced[k]!==JSON.stringify(encode(tab,local)))continue; /* edited here, not yet sent */
+   if(String(row.deleted).toUpperCase()==='TRUE'){if(local&&o.id!==session){arr.splice(i,1);delete db.synced[k];changed=true}continue}
+   const before=local?JSON.stringify(encode(tab,local)):'';
+   if(local)Object.assign(local,o);else arr.push(o);
+   const after=JSON.stringify(encode(tab,local||o));db.synced[k]=after;if(before!==after)changed=true;
+  }}
+ for(const [tab,key] of [['Applications','apps'],['Interviews','interviews']])db[key]=db[key].filter(a=>{if(jobById(a.jobId))return true;delete db.synced[tab+':'+a.id];return false});
+ return changed;
+}
+async function sync(){
+ const url=sheetsUrl();if(!url||syncing)return;syncing=true;
+ try{const res=await(await fetch(url+'?t='+Date.now())).json();if(!res.ok)throw 0;
+  const changed=merge(res.data);ready=true;persist();setStatus('Connected. Last checked at '+new Date().toLocaleTimeString('en-IN'));
+  const busy=formDirty||location.hash.startsWith('#/room')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+  if(changed&&!busy)render();
+  await push()}catch(e){failed()}
+ syncing=false;
+}
+
+/* ========== O. Events ========== */
+const needSeeker=()=>{if(me()?.role==='seeker')return true;toast('Sign in as a job seeker to do that.');location.hash='#/auth/signin/seeker';return false};
+const acts={
+ menu:b=>{const open=$('#nav').classList.toggle('open');b.setAttribute('aria-expanded',open)},
+ display:()=>{const d=$('#display');d.innerHTML=`<h2 id="dispTitle" class="sr">Display settings</h2>${settingsUI()}<form method="dialog" style="margin-top:1rem"><button class="btn">Done</button></form>`;d.showModal()},
+ signout:()=>{setSession(null);chatLog=chatLog.slice(0,1);location.hash='#/';render();toast('Signed out.')},
+ peek:(b)=>{const i=document.getElementById(b.dataset.id),show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',show)},
+ demo:(b,id)=>demoLogin(id),
+ apply:(b,id)=>{if(!needSeeker())return;if(!application(id,session)){db.apps.push({id:uid(),jobId:id,candId:session,date:isoIn(0),status:'Submitted'});save();render();toast('Application saved. This employer can now see your profile for this role.')}},
+ save:(b,id)=>{if(!needSeeker())return;const s=db.saved[session]||(db.saved[session]=[]),i=s.indexOf(id);i<0?s.push(id):s.splice(i,1);save();render();toast(i<0?'Job saved.':'Removed from saved jobs.')},
+ withdraw:(b,id)=>{if(!confirm('Withdraw this application?'))return;db.apps=db.apps.filter(a=>a.id!==id);save();render();toast('Application withdrawn.')},
+ rm:(b,id)=>{delete myCand()[id];save();render();toast('Removed from this device.')},
+ toggle:(b,id)=>{const j=jobById(id);if(!j.published&&j.deadline<isoIn(0))return toast('Edit the deadline before publishing.');j.published=!j.published;save();render();toast(j.published?'Vacancy published.':'Vacancy unpublished.')},
+ delJob:(b,id)=>{if(!confirm('Delete this vacancy and its applications and interviews?'))return;db.jobs=db.jobs.filter(j=>j.id!==id);db.apps=db.apps.filter(a=>a.jobId!==id);db.interviews=db.interviews.filter(i=>i.jobId!==id);save();render();toast('Vacancy deleted.')},
+ cancelIv:(b,id)=>{if(!confirm('Cancel this interview?'))return;db.interviews=db.interviews.filter(i=>i.id!==id);save();render();toast('Interview cancelled.')},
+ interp:(b,id)=>{const i=db.interviews.find(x=>x.id===id);i.interp=!i.interp;save();b.setAttribute('aria-pressed',i.interp);b.textContent=i.interp?'Interpreter requested':'Request sign language interpreter';toast(i.interp?'Request recorded here only. No interpreter is booked without a provider.':'Request removed.')},
+ camera:async b=>{const box=$('#video');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('video',box)?.remove();b.setAttribute('aria-pressed','false');b.textContent='Preview my camera';return}
+  try{const s=await navigator.mediaDevices.getUserMedia({video:true});if(!box.isConnected){s.getTracks().forEach(t=>t.stop());return}stream=s;const v=document.createElement('video');v.muted=v.autoplay=v.playsInline=true;v.srcObject=s;v.setAttribute('aria-label','Your camera preview');box.append(v);b.setAttribute('aria-pressed','true');b.textContent='Stop camera preview'}catch(e){toast('Camera is not available or permission was not given.')}},
+ captions:b=>{const out=$('#captions');if(listen(b,t=>out.textContent=t.slice(-220),true)){b.textContent='Stop live captions';out.textContent='Listening…'}else out.textContent=SR?'Captions are off.':'Speech recognition is not supported in this browser.'},
+ dictate:(b,id)=>{const i=document.getElementById(id),base=i.value;listen(b,t=>i.value=(base+' '+t).trim(),false)},
+ speakBox:()=>speak($('#tts').value),
+ hush:()=>{if('speechSynthesis' in window)speechSynthesis.cancel()},
+ readLast:(b,k)=>speak((db.messages[k]||[]).at(-1)?.text),
+ readCoach:()=>speak([...chatLog].reverse().find(m=>m.bot).text),
+ readPage:()=>speak($('#main').innerText),
+ ask:(b,id)=>ask(id),
+ fs:(b,id)=>{prefs.fs=+id?Math.min(150,Math.max(90,prefs.fs+ +id)):100;applyPrefs();syncSettings();toast('Text size '+prefs.fs+'%')},
+ pref:(b,id)=>{prefs[id]=!prefs[id];applyPrefs();syncSettings()},
+ print:()=>window.print(),
+ refill:()=>{if(!confirm('Replace the personal details, education and skills with your profile?'))return;const p=fromProfile(myCand()),f=$('#resumeForm');['name','email','phone','city','education','skills'].forEach(k=>f.elements[k].value=p[k]);$('#preview').innerHTML=preview(values(f));toast('Profile details loaded. Press Save resume to keep them.')},
+ wipe:()=>{ready=false;if(!confirm('Erase all SAKSHAM demo accounts and data from this browser?'))return;stopMedia();try{localStorage.removeItem(KEY)}catch(e){}memory=null;db=seed();setSession(null);location.hash='#/';render();toast('Demo data erased from this browser.');sync()}
+};
+const readFile=(f,max)=>new Promise((ok,no)=>{if(f.size>max)return no(`${f.name} is larger than ${max/1024} KB.`);const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no('Could not read the file.');r.readAsDataURL(f)});
+const forms={
+ sheets:(f,v)=>{if(!validate(f,{url:x=>x&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(x)?'Paste the web app URL that ends with /exec.':''}))return;store.set('saksham_sheets',v.url);ready=false;setStatus(v.url?'Connecting…':'Not connected');v.url?sync():0;toast(v.url?'Address saved.':'Disconnected.')},
+ search:(f,v)=>{const q=new URLSearchParams(Object.entries(v).filter(x=>x[1])).toString();const h='#/jobs'+(q?'?'+q:'');location.hash===h?render():(location.hash=h)},
+ signup:f=>{const role=f.dataset.role;
+  if(!validate(f,{password:v=>/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(v)?'':'Use at least 8 characters with a letter and a number.',confirm:v=>v===f.elements.password.value.trim()?'':'Passwords do not match.',email:v=>db.users.some(u=>u.email===v.toLowerCase()&&u.role===role)?'An account with this email already exists. Sign in instead.':''}))return;
+  const v=values(f),id=uid(),salt=uid(),email=v.email.toLowerCase();db.users.push({id,role,name:v.name,email,salt,hash:scramble(v.password,salt)});
+  role==='seeker'?db.candidates.push({id,name:v.name,email,acc:[],skills:'',visible:false}):db.companies.push({id,name:v.name,industry:'',city:'',about:'',services:'',roles:'',website:'',acc:[]});
+  save();setSession(id);location.hash=role==='seeker'?'#/seeker/profile':'#/employer/profile';toast('Demo account created.')},
+ signin:f=>{const role=f.dataset.role;if(!validate(f))return;const v=values(f),u=db.users.find(u=>u.role===role&&u.email===v.email.toLowerCase());
+  if(!u||u.hash!==scramble(v.password,u.salt))return validate(f,{password:()=>'Email or password does not match this role.'});
+  setSession(u.id);const h='#/'+role;location.hash===h?render():(location.hash=h);toast('Signed in.')},
+ profile:async f=>{if(!validate(f))return;const v=values(f),c=myCand(),photo=f.elements.photo.files[0],file=f.elements.file.files[0];
+  if(photo&&!v.consent)return validate(f,{consent:()=>'Tick the consent box to store a photograph, or remove the chosen file.'});
+  try{if(photo){if(!photo.type.startsWith('image/'))throw'Choose an image file.';c.photo=await readFile(photo,512000)}if(file){if(!/\.(pdf|docx?)$/i.test(file.name))throw'Choose a PDF or Word resume.';c.resume={name:file.name,data:await readFile(file,1048576)}}}catch(e){return toast(String(e))}
+  if(!v.consent)delete c.photo;delete v.consent;delete v.photo;delete v.file;Object.assign(c,v);me().name=v.name;if(save()){render();toast('Profile saved on this device.')}},
+ company:f=>{if(!validate(f,{website:v=>v&&!/^https?:\/\/\S+\.\S+$/.test(v)?'Start the address with http:// or https://':''}))return;const v=values(f);Object.assign(myCo(),v);me().name=v.name;save();render();toast('Company profile saved.')},
+ job:(f,v,btn)=>{if(!validate(f,{max:(x,f)=>+x<+f.elements.min.value?'Maximum salary must not be lower than the minimum.':'',deadline:x=>x<isoIn(0)?'Choose today or a later date.':'',vac:x=>Number.isInteger(+x)?'':'Enter a whole number.'}))return;
+  v=values(f);const d={...v,min:+v.min,max:+v.max,vac:+v.vac,published:btn?.value!=='draft'};const j=jobById(f.dataset.id);
+  j?Object.assign(j,d):db.jobs.push({id:uid(),companyId:session,...d});save();location.hash='#/employer/manage';toast(d.published?'Vacancy published.':'Draft saved.')},
+ chat:(f,v)=>{const k=f.dataset.id;if(!v.text)return toast('Type a message first.');if(!myThread(k))return toast('This conversation is not available.');(db.messages[k]||(db.messages[k]=[])).push({from:me().role,text:v.text,at:new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})});save();stopRec();f.reset();const l=$('#chatlog');l.innerHTML=bubbles(k);l.scrollTop=l.scrollHeight;$('#chatInput').focus()},
+ interview:f=>{if(!validate(f,{date:(x,f)=>x&&new Date(x+'T'+(f.elements.time.value||'23:59'))<new Date()?'Choose a date and time in the future.':''}))return;const v=values(f),[jobId,candId]=v.thread.split('|');
+  db.interviews.push({id:uid(),jobId,candId,date:v.date,time:v.time,format:v.format,notes:v.notes,interp:v.interp});const a=application(jobId,candId);if(a&&me().role==='employer')a.status='Interview';save();render();toast('Interview scheduled for '+nice(v.date)+' at '+v.time+'.')},
+ coach:(f,v)=>{if(!v.text)return toast('Type a question first.');stopRec();ask(v.text);$('#coachInput').focus()},
+ resume:f=>{if(!validate(f))return;db.resumes[session]=values(f);if(save())toast('Resume saved.')}
+};
+document.addEventListener('click',e=>{
+ if(e.target.closest('.skip')){e.preventDefault();$('#main').focus();$('#main').scrollIntoView();return}
+ const b=e.target.closest('[data-act]');if(b){acts[b.dataset.act](b,b.dataset.id);return}
+ if(e.target.closest('#nav a'))$('#nav').classList.remove('open');
+});
+document.addEventListener('submit',e=>{const f=e.target,name=f.dataset.form;if(!name)return;e.preventDefault();forms[name](f,values(f),e.submitter)});
+document.addEventListener('change',e=>{const el=e.target,c=el.dataset.change;
+ if(c==='status'){const a=db.apps.find(a=>a.id===el.dataset.id);a.status=el.value;save();toast('Status updated to '+el.value+'.')}
+ if(c==='thread')location.hash=el.dataset.base+el.value});
+document.addEventListener('input',e=>{if(e.target.closest('#main form'))formDirty=true;const f=e.target.closest('#resumeForm');if(f)$('#preview').innerHTML=preview(values(f))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#nav')?.classList.contains('open')){$('#nav').classList.remove('open');$('.menu').setAttribute('aria-expanded','false');$('.menu').focus()}});
+/* Sync chat between two tabs signed in as different roles. */
+addEventListener('storage',e=>{if(e.key!==KEY)return;db=load();if(e.newValue===null){db=seed();memory=null}const l=$('#chatlog'),f=$('form[data-form="chat"]');if(l&&f)l.innerHTML=bubbles(f.dataset.id),l.scrollTop=l.scrollHeight});
+addEventListener("hashchange",()=>{$("#display").close();render();sync()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
+if(session&&!me())setSession(null);
+applyPrefs();save();render();
+sync();setInterval(()=>{if(!document.hidden)sync()},20000);
+if(volatile)toast('Browser storage is blocked, so demo data will not survive a reload.');
+</script>
 </body>
 </html>
